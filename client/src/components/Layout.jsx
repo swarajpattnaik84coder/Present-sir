@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -12,19 +12,37 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import api from '../api/axios.js';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/today', label: 'Today', icon: CalendarCheck },
-  { to: '/import', label: 'Import', icon: Upload, badge: 'Soon' },
-  { to: '/agents', label: 'Agents', icon: Bot, badge: 'Soon' },
-  { to: '/approvals', label: 'Approvals', icon: CheckCircle2, badge: 'Soon' },
+  { to: '/import', label: 'Import', icon: Upload },
+  { to: '/agents', label: 'Agents', icon: Bot },
+  { to: '/approvals', label: 'Approvals', icon: CheckCircle2, showPendingBadge: true },
 ];
 
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
+
+  const fetchPendingCount = useCallback(async () => {
+    try {
+      const res = await api.get('/agents/pending');
+      setPendingCount((res.data.actions || []).length);
+    } catch {
+      // Silently ignore badge fetch errors
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPendingCount();
+    const handleUpdate = () => fetchPendingCount();
+    window.addEventListener('pending:updated', handleUpdate);
+    return () => window.removeEventListener('pending:updated', handleUpdate);
+  }, [fetchPendingCount]);
 
   const handleLogout = () => {
     logout();
@@ -74,9 +92,9 @@ export default function Layout() {
                   <Icon className="w-4 h-4" />
                   {item.label}
                 </span>
-                {item.badge && (
-                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#1F242D] text-[#9CA3AF]">
-                    {item.badge}
+                {item.showPendingBadge && pendingCount > 0 && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAB308] text-[#0B0C10]">
+                    {pendingCount}
                   </span>
                 )}
               </NavLink>
@@ -152,9 +170,9 @@ export default function Layout() {
                     <Icon className="w-4 h-4" />
                     {item.label}
                   </span>
-                  {item.badge && (
-                    <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#1F242D] text-[#9CA3AF]">
-                      {item.badge}
+                  {item.showPendingBadge && pendingCount > 0 && (
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAB308] text-[#0B0C10]">
+                      {pendingCount}
                     </span>
                   )}
                 </NavLink>

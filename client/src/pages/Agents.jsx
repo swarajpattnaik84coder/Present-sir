@@ -15,9 +15,9 @@ import {
 import api from '../api/axios.js';
 
 const riskBadgeStyle = {
-  SAFE: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+  SAFE: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
   WARNING: 'bg-[#EAB308]/15 text-[#EAB308] border-[#EAB308]/30',
-  DETENTION_RISK: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+  DETENTION_RISK: 'bg-[#F43F5E]/15 text-[#F43F5E] border-[#F43F5E]/30',
 };
 
 export default function Agents() {
@@ -145,9 +145,9 @@ export default function Agents() {
 
   // --- UI ---
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
           Agentic Command Center
         </h1>
         <p className="text-sm text-[#9CA3AF] mt-1">
@@ -155,8 +155,8 @@ export default function Agents() {
         </p>
       </div>
 
-      {/* Section Tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Sleek Pill Tabs */}
+      <div className="inline-flex flex-wrap p-1 rounded-2xl bg-[#121418] border border-[#1F242D] gap-1">
         {tabs.map((t) => {
           const Icon = t.icon;
           return (
@@ -164,10 +164,10 @@ export default function Agents() {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === t.id
-                  ? 'bg-[#1E6BFF] text-white border-[#1E6BFF]'
-                  : 'bg-[#121418] text-[#9CA3AF] border-[#1F242D] hover:text-white'
+                  ? 'bg-[#1E6BFF] text-white shadow-sm shadow-[#1E6BFF]/25'
+                  : 'text-[#9CA3AF] hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -179,11 +179,11 @@ export default function Agents() {
 
       {/* 1. DETENTION SHIELD */}
       {activeTab === 'shield' && (
-        <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-6 space-y-5">
-          <div className="flex items-center justify-between">
+        <div className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-white">Detention Shield</h2>
-              <p className="text-xs text-[#9CA3AF]">
+              <h2 className="text-lg font-bold text-white">Detention Shield</h2>
+              <p className="tabular-nums text-xs text-[#9CA3AF] mt-0.5">
                 100% deterministic max achievable attendance through semester end (Target: {shieldData.targetPercent}%)
               </p>
             </div>
@@ -191,7 +191,7 @@ export default function Agents() {
               type="button"
               onClick={fetchDetentionShield}
               disabled={shieldLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-xs text-[#9CA3AF] hover:text-white"
+              className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#0B0C10] hover:bg-white/[0.05] border border-[#1F242D] hover:border-[#2E3646] text-xs font-semibold text-[#9CA3AF] hover:text-white transition-all"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${shieldLoading ? 'animate-spin' : ''}`} />
               Refresh
@@ -199,14 +199,14 @@ export default function Agents() {
           </div>
 
           {shieldError && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{shieldError}</span>
             </div>
           )}
 
           {shieldLoading ? (
-            <div className="py-10 flex items-center justify-center text-[#9CA3AF] gap-2 text-sm">
+            <div className="py-12 flex items-center justify-center text-[#9CA3AF] gap-2.5 text-sm">
               <Loader2 className="w-5 h-5 animate-spin text-[#1E6BFF]" />
               Calculating semester-end projections...
             </div>
@@ -216,33 +216,35 @@ export default function Agents() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#1F242D] text-xs text-[#9CA3AF]">
-                    <th className="pb-3 font-medium">Subject</th>
-                    <th className="pb-3 font-medium">Current %</th>
-                    <th className="pb-3 font-medium">Remaining Classes</th>
-                    <th className="pb-3 font-medium">Max Possible %</th>
-                    <th className="pb-3 font-medium">Risk Level</th>
+                  <tr className="border-b border-[#1F242D] text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                    <th className="pb-3 font-semibold">Subject</th>
+                    <th className="pb-3 font-semibold">Current %</th>
+                    <th className="pb-3 font-semibold">Remaining</th>
+                    <th className="pb-3 font-semibold">Max Possible %</th>
+                    <th className="pb-3 font-semibold">Risk Level</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#1F242D]">
                   {shieldData.subjects.map((sub) => (
-                    <tr key={sub.subjectId}>
+                    <tr key={sub.subjectId} className="hover:bg-white/[0.02] transition-colors">
                       <td className="py-3.5 pr-4">
-                        <p className="font-medium text-white">{sub.name}</p>
+                        <p className="font-semibold text-white">{sub.name}</p>
                         {sub.code && (
-                          <span className="text-xs font-mono text-[#9CA3AF]">{sub.code}</span>
+                          <span className="text-[11px] font-mono text-[#9CA3AF]">{sub.code}</span>
                         )}
                       </td>
-                      <td className="py-3.5 pr-4 text-white font-semibold">
+                      <td className="tabular-nums py-3.5 pr-4 text-white font-bold">
                         {sub.currentPercent}%
                       </td>
-                      <td className="py-3.5 pr-4 text-[#9CA3AF]">{sub.remainingClasses}</td>
-                      <td className="py-3.5 pr-4 text-white font-semibold">
+                      <td className="tabular-nums py-3.5 pr-4 text-[#9CA3AF]">
+                        {sub.remainingClasses}
+                      </td>
+                      <td className="tabular-nums py-3.5 pr-4 text-white font-bold">
                         {sub.maxPossiblePercent}%
                       </td>
                       <td className="py-3.5">
                         <span
-                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                          className={`text-[10px] font-bold tracking-wider px-2.5 py-1 rounded-full border ${
                             riskBadgeStyle[sub.riskLevel] || riskBadgeStyle.SAFE
                           }`}
                         >
@@ -263,11 +265,11 @@ export default function Agents() {
         <div className="space-y-6">
           <form
             onSubmit={handleTripSubmit}
-            className="bg-[#121418] border border-[#1F242D] rounded-2xl p-6 space-y-4"
+            className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-6 space-y-5"
           >
             <div>
-              <h2 className="text-lg font-semibold text-white">Trip Strategist</h2>
-              <p className="text-xs text-[#9CA3AF]">
+              <h2 className="text-lg font-bold text-white">Trip Strategist</h2>
+              <p className="text-xs text-[#9CA3AF] mt-0.5">
                 Simulate missing scheduled classes over a date range (holidays automatically excluded)
               </p>
             </div>
@@ -282,7 +284,7 @@ export default function Agents() {
                   required
                   value={tripForm.startDate}
                   onChange={(e) => setTripForm((p) => ({ ...p, startDate: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
                 />
               </div>
               <div>
@@ -294,7 +296,7 @@ export default function Agents() {
                   required
                   value={tripForm.endDate}
                   onChange={(e) => setTripForm((p) => ({ ...p, endDate: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
                 />
               </div>
             </div>
@@ -313,7 +315,7 @@ export default function Agents() {
             </div>
 
             {tripError && (
-              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+              <div className="p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs">
                 {tripError}
               </div>
             )}
@@ -321,7 +323,7 @@ export default function Agents() {
             <button
               type="submit"
               disabled={tripLoading}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E6BFF] hover:bg-[#1456d6] text-white text-sm font-semibold transition disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white text-sm font-semibold shadow-lg shadow-[#1E6BFF]/20 transition-all disabled:opacity-60"
             >
               {tripLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               Simulate Leave
@@ -330,25 +332,28 @@ export default function Agents() {
 
           {tripResult && (
             <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-6 space-y-5">
+              {/* Verdict Banner */}
               <div
-                className={`p-4 rounded-xl border flex items-start gap-3 ${
+                className={`p-5 rounded-2xl border flex items-start gap-3.5 ${
                   tripResult.safeToSkip
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                    : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+                    ? 'bg-[#10B981]/10 border-[#10B981]/30 text-[#10B981]'
+                    : 'bg-[#F43F5E]/10 border-[#F43F5E]/30 text-[#F43F5E]'
                 }`}
               >
-                {tripResult.safeToSkip ? (
-                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-                )}
-                <div className="space-y-1">
-                  <p className="text-sm font-bold">
+                <div className="mt-0.5 shrink-0">
+                  {tripResult.safeToSkip ? (
+                    <CheckCircle2 className="w-5 h-5" />
+                  ) : (
+                    <AlertTriangle className="w-5 h-5" />
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-sm font-extrabold tracking-tight">
                     {tripResult.safeToSkip ? 'Safe to Skip' : 'Risky — Attendance Drops Below Target'}
                   </p>
                   <p className="text-xs text-white/90 leading-relaxed">{tripResult.advice}</p>
                   {tripResult.usedFallback && (
-                    <span className="inline-block text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#EAB308]/15 text-[#EAB308] border border-[#EAB308]/30 mt-1">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EAB308]/15 text-[#EAB308] border border-[#EAB308]/30 mt-1">
                       Deterministic Fallback Used
                     </span>
                   )}
@@ -358,26 +363,30 @@ export default function Agents() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#1F242D] text-xs text-[#9CA3AF]">
-                      <th className="pb-3 font-medium">Subject</th>
-                      <th className="pb-3 font-medium">Missed</th>
-                      <th className="pb-3 font-medium">Before</th>
-                      <th className="pb-3 font-medium">After</th>
-                      <th className="pb-3 font-medium">Verdict</th>
+                    <tr className="border-b border-[#1F242D] text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                      <th className="pb-3 font-semibold">Subject</th>
+                      <th className="pb-3 font-semibold">Missed</th>
+                      <th className="pb-3 font-semibold">Before</th>
+                      <th className="pb-3 font-semibold">After</th>
+                      <th className="pb-3 font-semibold">Verdict</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#1F242D]">
                     {(tripResult.simulation?.results || []).map((r) => (
-                      <tr key={r.subjectId}>
-                        <td className="py-3 pr-4 font-medium text-white">{r.name}</td>
-                        <td className="py-3 pr-4 text-[#9CA3AF]">{r.missedClasses}</td>
-                        <td className="py-3 pr-4 text-white">{r.before?.percentage}%</td>
-                        <td className="py-3 pr-4 font-semibold text-white">
+                      <tr key={r.subjectId} className="hover:bg-white/[0.02] transition-colors">
+                        <td className="py-3 pr-4 font-semibold text-white">{r.name}</td>
+                        <td className="tabular-nums py-3 pr-4 text-[#9CA3AF]">
+                          {r.missedClasses}
+                        </td>
+                        <td className="tabular-nums py-3 pr-4 text-white">
+                          {r.before?.percentage}%
+                        </td>
+                        <td className="tabular-nums py-3 pr-4 font-bold text-white">
                           {r.after?.percentage}%
                         </td>
                         <td className="py-3">
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                            className={`text-[10px] font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${
                               r.safeToSkip
                                 ? riskBadgeStyle.SAFE
                                 : riskBadgeStyle.DETENTION_RISK
@@ -398,10 +407,10 @@ export default function Agents() {
 
       {/* 3. MEDICAL / OD CONDONATION */}
       {activeTab === 'condonation' && (
-        <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-6 space-y-5">
+        <div className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-6 space-y-5">
           <div>
-            <h2 className="text-lg font-semibold text-white">Medical / OD Condonation</h2>
-            <p className="text-xs text-[#9CA3AF]">
+            <h2 className="text-lg font-bold text-white">Medical / OD Condonation</h2>
+            <p className="text-xs text-[#9CA3AF] mt-0.5">
               Stage absent sessions in a date range as a PendingAction for HITL approval
             </p>
           </div>
@@ -428,7 +437,7 @@ export default function Agents() {
                   required={!condFile}
                   value={condForm.startDate}
                   onChange={(e) => setCondForm((p) => ({ ...p, startDate: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
                 />
               </div>
               <div>
@@ -440,7 +449,7 @@ export default function Agents() {
                   required={!condFile}
                   value={condForm.endDate}
                   onChange={(e) => setCondForm((p) => ({ ...p, endDate: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
                 />
               </div>
             </div>
@@ -466,12 +475,12 @@ export default function Agents() {
                 type="file"
                 accept="image/*,application/pdf"
                 onChange={(e) => setCondFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-[#9CA3AF] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-[#1F242D] file:bg-[#0B0C10] file:text-white hover:file:bg-white/5"
+                className="w-full text-xs text-[#9CA3AF] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-[#1F242D] file:bg-[#0B0C10] file:text-white hover:file:bg-white/[0.05] file:transition"
               />
             </div>
 
             {condError && (
-              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+              <div className="p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs">
                 {condError}
               </div>
             )}
@@ -479,7 +488,7 @@ export default function Agents() {
             <button
               type="submit"
               disabled={condLoading}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E6BFF] hover:bg-[#1456d6] text-white text-sm font-semibold transition disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white text-sm font-semibold shadow-lg shadow-[#1E6BFF]/20 transition-all disabled:opacity-60"
             >
               {condLoading && <Loader2 className="w-4 h-4 animate-spin" />}
               Stage Condonation Request
@@ -488,8 +497,8 @@ export default function Agents() {
 
           {condResult && (
             <div className="p-4 rounded-xl bg-[#EAB308]/10 border border-[#EAB308]/30 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#EAB308]">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="tabular-nums text-xs font-bold text-[#EAB308]">
                   {condResult.status} &bull; {condResult.affectedCount} absent session(s)
                 </span>
                 <Link
@@ -508,10 +517,10 @@ export default function Agents() {
 
       {/* 4. BATCH CONSENSUS REPORTER */}
       {activeTab === 'consensus' && (
-        <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-6 space-y-5">
+        <div className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-6 space-y-5">
           <div>
-            <h2 className="text-lg font-semibold text-white">Batch Consensus Reporter</h2>
-            <p className="text-xs text-[#9CA3AF]">
+            <h2 className="text-lg font-bold text-white">Batch Consensus Reporter</h2>
+            <p className="text-xs text-[#9CA3AF] mt-0.5">
               Report a cancelled class to notify your section cohort when consensus is reached
             </p>
           </div>
@@ -530,7 +539,7 @@ export default function Agents() {
                     setConsensusForm((p) => ({ ...p, subjectCode: e.target.value }))
                   }
                   placeholder="CS501"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm font-mono text-white focus:outline-none focus:border-[#1E6BFF]"
                 />
               </div>
               <div>
@@ -540,7 +549,7 @@ export default function Agents() {
                   required
                   value={consensusForm.date}
                   onChange={(e) => setConsensusForm((p) => ({ ...p, date: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
                 />
               </div>
               <div>
@@ -555,7 +564,7 @@ export default function Agents() {
                     setConsensusForm((p) => ({ ...p, startTime: e.target.value }))
                   }
                   placeholder="09:00"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF]"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm font-mono text-white focus:outline-none focus:border-[#1E6BFF]"
                 />
               </div>
               <div>
@@ -586,7 +595,7 @@ export default function Agents() {
             </label>
 
             {consensusError && (
-              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+              <div className="p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs">
                 {consensusError}
               </div>
             )}
@@ -595,7 +604,7 @@ export default function Agents() {
               <button
                 type="submit"
                 disabled={consensusLoading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E6BFF] hover:bg-[#1456d6] text-white text-sm font-semibold transition disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white text-sm font-semibold shadow-lg shadow-[#1E6BFF]/20 transition-all disabled:opacity-60"
               >
                 {consensusLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                 Submit Consensus Report
@@ -610,13 +619,13 @@ export default function Agents() {
                   Consensus Reached:{' '}
                   <span
                     className={
-                      consensusResult.consensusReached ? 'text-emerald-400' : 'text-[#EAB308]'
+                      consensusResult.consensusReached ? 'text-[#10B981]' : 'text-[#EAB308]'
                     }
                   >
                     {consensusResult.consensusReached ? 'Yes' : 'No (Waiting for more reports)'}
                   </span>
                 </p>
-                <p className="text-xs text-[#9CA3AF] mt-0.5">
+                <p className="tabular-nums text-xs text-[#9CA3AF] mt-0.5">
                   Classmate Alerts Created: {consensusResult.alertsCreated}
                 </p>
               </div>

@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import OpenAI from 'openai';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -7,15 +8,32 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
-const MODEL_NAME = 'gemini-3.8-flash';
+const PRIMARY_MODEL = 'gemini-3.8-flash';
+const DEFAULT_FALLBACK_BASE_URL = 'https://openrouter.ai/api/v1';
+const DEFAULT_FALLBACK_MODEL = 'meta-llama/llama-3.2-11b-vision-instruct:free';
 
-const getClient = () => {
+const getGeminiClient = () => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is not defined in environment variables');
   }
   return new GoogleGenAI({ apiKey });
 };
+
+const getFallbackClient = () => {
+  const apiKey = process.env.FALLBACK_LLM_API_KEY;
+  if (!apiKey || !apiKey.trim()) {
+    return null;
+  }
+  const baseURL = process.env.FALLBACK_LLM_BASE_URL || DEFAULT_FALLBACK_BASE_URL;
+  return new OpenAI({
+    apiKey: apiKey.trim(),
+    baseURL: baseURL.trim(),
+  });
+};
+
+const getFallbackModel = () =>
+  (process.env.FALLBACK_LLM_MODEL || DEFAULT_FALLBACK_MODEL).trim();
 
 /**
  * Checks whether an error is a Gemini quota (429 / RESOURCE_EXHAUSTED)
@@ -68,7 +86,7 @@ async function callWithRetry(fn, maxRetries = 2) {
 /**
  * Maps optional file buffers into Gemini multimodal parts alongside the text prompt.
  */
-function buildContents(prompt, files = []) {
+function buildGeminiContents(prompt, files = []) {
   if (!Array.isArray(files) || files.length === 0) {
     return prompt;
   }
@@ -82,28 +100,89 @@ function buildContents(prompt, files = []) {
 }
 
 /**
- * Generates a plain text response from Gemini using gemini-3.8-flash.
+ * Maps prompt and any image/* file buffers into OpenAI-compatible chat messages.
+ */
+function buildFallbackMessages(prompt, files = [], schema = null) {
+  const fullPrompt = schema
+    ? `${prompt}\n\nRespond ONLY with a valid JSON object matching this schema (no markdown fences, no commentary):\n${JSON.stringify(schema)}`
+    : prompt;
+
+  const imageParts = (Array.isArray(files) ? files : [])
+    .filter((f) => {
+      const mime = f?.mimetype || f?.mimeType || '';
+      return mime.startsWith('image/') && f?.buffer;
+    })
+    .map((f) => {
+      const mime = f.mimetype || f.mimeType;
+      return {
+        type: 'image_url',
+        image_url: {
+          url: `data:${mime};base64,${f.buffer.toString('base64')}`,
+        },
+      };
+    });
+
+  if (imageParts.length === 0) {
+    return [{ role: 'user', content: fullPrompt }];
+  }
+
+  return [
+    {
+      role: 'user',
+      content: [{ type: 'text', text: fullPrompt }, ...imageParts],
+    },
+  ];
+}
+
+/**
+ * Strips markdown code fences and extracts JSON text cleanly.
+ */
+function stripMarkdownJson(rawText = '') {
+  let cleaned = String(rawText).trim();
+  if (cleaned.startsWith('```')) {
+    cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  }
+  return cleaned.trim();
+}
+
+/**
+ * Generates a plain text response from Gemini (gemini-3.8-flash),
+ * falling back to the configured OpenAI-compatible provider on 429/503.
  *
  * @param {string} prompt
  * @param {Array<{ buffer: Buffer, mimetype?: string, mimeType?: string }>} [files=[]]
  * @returns {Promise<string>}
  */
 export async function generateText(prompt, files = []) {
-  const ai = getClient();
-  const contents = buildContents(prompt, files);
+  try {
+    const ai = getGeminiClient();
+    const contents = buildGeminiContents(prompt, files);
 
-  const response = await callWithRetry(() =>
-    ai.models.generateContent({
-      model: MODEL_NAME,
-      contents,
-    })
-  );
+    const response = await callWithRetry(() =>
+      ai.models.generateContent({
+        model: PRIMARY_MODEL,
+        contents,
+      })
+    );
 
-  return (response.text || '').trim();
+    return (response.text || '').trim();
+  } catch (err) {
+    const fallbackClient = getFallbackClient();
+    if (isQuotaOrUnavailableError(err) && fallbackClient) {
+      console.warn('[LLM Fallback] Switching to backup model...');
+      const completion = await fallbackClient.chat.completions.create({
+        model: getFallbackModel(),
+        messages: buildFallbackMessages(prompt, files),
+      });
+      return (completion.choices?.[0]?.message?.content || '').trim();
+    }
+    throw err;
+  }
 }
 
 /**
- * Generates a strict JSON response matching the provided Gemini responseSchema.
+ * Generates a strict JSON response from Gemini (gemini-3.8-flash),
+ * falling back to the configured OpenAI-compatible provider on 429/503.
  *
  * @param {string} prompt
  * @param {Object} schema
@@ -111,25 +190,58 @@ export async function generateText(prompt, files = []) {
  * @returns {Promise<any>}
  */
 export async function generateStructuredJSON(prompt, schema, files = []) {
-  const ai = getClient();
-  const contents = buildContents(prompt, files);
-
-  const response = await callWithRetry(() =>
-    ai.models.generateContent({
-      model: MODEL_NAME,
-      contents,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: schema,
-      },
-    })
-  );
-
-  const rawText = response.text;
   try {
-    return JSON.parse(rawText);
+    const ai = getGeminiClient();
+    const contents = buildGeminiContents(prompt, files);
+
+    const response = await callWithRetry(() =>
+      ai.models.generateContent({
+        model: PRIMARY_MODEL,
+        contents,
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: schema,
+        },
+      })
+    );
+
+    const rawText = response.text;
+    try {
+      return JSON.parse(stripMarkdownJson(rawText));
+    } catch {
+      console.error('Failed to parse Gemini structured JSON:', rawText);
+      throw new Error('Gemini returned an invalid JSON response.');
+    }
   } catch (err) {
-    console.error('Failed to parse Gemini structured JSON:', rawText);
-    throw new Error('Gemini returned an invalid JSON response.');
+    const fallbackClient = getFallbackClient();
+    if (isQuotaOrUnavailableError(err) && fallbackClient) {
+      console.warn('[LLM Fallback] Switching to backup model...');
+      const model = getFallbackModel();
+      const messages = buildFallbackMessages(prompt, files, schema);
+
+      let completion;
+      try {
+        completion = await fallbackClient.chat.completions.create({
+          model,
+          messages,
+          response_format: { type: 'json_object' },
+        });
+      } catch (formatErr) {
+        // Some OpenRouter vision models do not support response_format; retry with prompt-enforced JSON
+        completion = await fallbackClient.chat.completions.create({
+          model,
+          messages,
+        });
+      }
+
+      const rawText = completion.choices?.[0]?.message?.content || '';
+      try {
+        return JSON.parse(stripMarkdownJson(rawText));
+      } catch {
+        console.error('Failed to parse fallback LLM structured JSON:', rawText);
+        throw new Error('Fallback LLM returned an invalid JSON response.');
+      }
+    }
+    throw err;
   }
 }

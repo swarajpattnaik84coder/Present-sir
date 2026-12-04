@@ -48,13 +48,16 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0C10] text-white flex items-center justify-center p-4 py-10">
-      <div className="w-full max-w-lg space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#1E6BFF]/15 border border-[#1E6BFF]/30 text-[#1E6BFF] mb-2">
+    <div className="relative min-h-screen text-white flex items-center justify-center p-4 py-10 overflow-hidden">
+      {/* Subtle Electric Blue Accent Glow */}
+      <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[340px] rounded-full bg-[#1E6BFF]/10 blur-[120px]" />
+
+      <div className="relative z-10 w-full max-w-lg space-y-6">
+        <div className="text-center space-y-2.5">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1E6BFF] to-[#1557D6] text-white shadow-lg shadow-[#1E6BFF]/25 ring-1 ring-white/15 mb-1">
             <GraduationCap className="w-6 h-6" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-3xl font-extrabold tracking-tight">
             Join Present <span className="text-[#1E6BFF]">Sir</span>
           </h1>
           <p className="text-sm text-[#9CA3AF]">
@@ -62,9 +65,9 @@ export default function Register() {
           </p>
         </div>
 
-        <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+        <div className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
           {error && (
-            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -83,7 +86,7 @@ export default function Register() {
                   value={form.name}
                   onChange={handleChange}
                   placeholder="Swaraj Demo"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF] transition"
                 />
               </div>
 
@@ -98,7 +101,7 @@ export default function Register() {
                   value={form.email}
                   onChange={handleChange}
                   placeholder="student@college.edu"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF] transition"
                 />
               </div>
 
@@ -114,7 +117,7 @@ export default function Register() {
                   value={form.password}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF] transition"
                 />
               </div>
 
@@ -127,7 +130,7 @@ export default function Register() {
                   name="collegeId"
                   value={form.collegeId}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF] transition"
                 />
               </div>
 
@@ -140,7 +143,7 @@ export default function Register() {
                   name="department"
                   value={form.department}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF] transition"
                 />
               </div>
 
@@ -155,7 +158,7 @@ export default function Register() {
                   max={12}
                   value={form.semester}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF]"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF] transition"
                 />
               </div>
 
@@ -168,7 +171,7 @@ export default function Register() {
                   name="section"
                   value={form.section}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF] transition"
                 />
               </div>
 
@@ -183,7 +186,7 @@ export default function Register() {
                   max={100}
                   value={form.targetPercent}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF]"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white focus:outline-none focus:border-[#1E6BFF] transition"
                 />
               </div>
             </div>
@@ -191,7 +194,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#1E6BFF] hover:bg-[#1456d6] text-white font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white font-semibold text-sm shadow-lg shadow-[#1E6BFF]/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -204,9 +207,9 @@ export default function Register() {
             </button>
           </form>
 
-          <p className="text-center text-xs text-[#9CA3AF] pt-2 border-t border-[#1F242D]">
+          <p className="text-center text-xs text-[#9CA3AF] pt-3 border-t border-[#1F242D]">
             Already have an account?{' '}
-            <Link to="/login" className="text-[#1E6BFF] hover:underline font-medium">
+            <Link to="/login" className="text-[#1E6BFF] hover:underline font-semibold">
               Sign in
             </Link>
           </p>

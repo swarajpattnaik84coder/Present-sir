@@ -64,7 +64,6 @@ export default function IngestEditor({
   const [rejecting, setRejecting] = useState(false);
   const [error, setError] = useState('');
 
-  // Timetable: Subjects handlers
   const handleSubjectChange = (uid, field, value) => {
     setSubjects((prev) =>
       prev.map((s) => (s._uid === uid ? { ...s, [field]: value } : s))
@@ -95,7 +94,6 @@ export default function IngestEditor({
     }
   };
 
-  // Timetable: Slots handlers
   const handleSlotChange = (uid, field, value) => {
     setTimetableSlots((prev) =>
       prev.map((slot) =>
@@ -138,7 +136,6 @@ export default function IngestEditor({
     return grouped;
   }, [timetableSlots]);
 
-  // Holidays handlers
   const handleHolidayChange = (uid, field, value) => {
     setHolidays((prev) =>
       prev.map((h) => (h._uid === uid ? { ...h, [field]: value } : h))
@@ -156,7 +153,6 @@ export default function IngestEditor({
     setHolidays((prev) => prev.filter((h) => h._uid !== uid));
   };
 
-  // Confirm & Reject API calls
   const handleConfirm = async () => {
     setConfirming(true);
     setError('');
@@ -200,18 +196,18 @@ export default function IngestEditor({
 
   // --- UI ---
   return (
-    <div className="bg-[#121418] border border-[#EAB308]/40 rounded-2xl p-6 space-y-6">
-      {/* Header & Top Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#1F242D] pb-4">
+    <div className="bg-[#121418] border border-[#EAB308]/35 rounded-2xl overflow-hidden shadow-2xl">
+      {/* Sticky Action Bar */}
+      <div className="sticky top-0 z-20 bg-[#121418]/95 backdrop-blur-md border-b border-[#1F242D] px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <span className="text-[11px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-[#EAB308]/15 text-[#EAB308] border border-[#EAB308]/30">
+          <span className="text-[10px] uppercase tracking-widest font-bold px-2.5 py-0.5 rounded-full bg-[#EAB308]/15 text-[#EAB308] border border-[#EAB308]/30">
             PENDING_APPROVAL
           </span>
-          <h2 className="text-lg font-semibold text-white mt-2">
+          <h2 className="text-lg font-bold text-white mt-1.5">
             {isTimetable ? 'Edit Extracted Timetable' : 'Edit Extracted Holidays'}
           </h2>
           <p className="text-xs text-[#9CA3AF]">
-            Modify, add, or remove any entries before committing to your database.
+            Modify, add, or remove entries before committing to MongoDB.
           </p>
         </div>
 
@@ -220,7 +216,7 @@ export default function IngestEditor({
             type="button"
             disabled={confirming || rejecting}
             onClick={handleReject}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F43F5E]/15 hover:bg-[#F43F5E]/25 text-[#F43F5E] border border-[#F43F5E]/30 text-xs font-semibold transition-all disabled:opacity-60"
           >
             {rejecting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -234,7 +230,7 @@ export default function IngestEditor({
             type="button"
             disabled={confirming || rejecting}
             onClick={handleConfirm}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E6BFF] hover:bg-[#1456d6] text-white text-xs font-semibold transition disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white text-xs font-semibold shadow-md shadow-[#1E6BFF]/20 transition-all disabled:opacity-60"
           >
             {confirming ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -246,70 +242,266 @@ export default function IngestEditor({
         </div>
       </div>
 
-      {error && (
-        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
+      <div className="p-6 space-y-6">
+        {error && (
+          <div className="p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
 
-      {isTimetable ? (
-        <div className="space-y-8">
-          {/* SUBJECTS EDITOR */}
-          <div className="space-y-3">
+        {isTimetable ? (
+          <div className="space-y-8">
+            {/* SUBJECTS EDITOR */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#1E6BFF]" />
+                  <span>Subjects</span>
+                  <span className="tabular-nums text-xs font-medium text-[#9CA3AF]">
+                    ({subjects.length})
+                  </span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleAddSubject}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B0C10] hover:bg-white/[0.05] border border-[#1F242D] hover:border-[#2E3646] text-xs font-semibold text-[#1E6BFF] transition-all"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Subject
+                </button>
+              </div>
+
+              {subjects.length === 0 ? (
+                <p className="text-xs text-[#9CA3AF] p-4 rounded-xl bg-[#0B0C10] border border-[#1F242D]">
+                  No subjects listed. Click &ldquo;+ Add Subject&rdquo; to create one.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {subjects.map((sub) => (
+                    <div
+                      key={sub._uid}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] items-center"
+                    >
+                      <input
+                        type="text"
+                        value={sub.name}
+                        onChange={(e) => handleSubjectChange(sub._uid, 'name', e.target.value)}
+                        placeholder="Subject Name"
+                        className="sm:col-span-5 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
+                      />
+                      <input
+                        type="text"
+                        value={sub.code}
+                        onChange={(e) => handleSubjectChange(sub._uid, 'code', e.target.value)}
+                        placeholder="Code (e.g. CS501)"
+                        className="sm:col-span-3 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs font-mono text-white focus:outline-none focus:border-[#1E6BFF]"
+                      />
+                      <input
+                        type="text"
+                        value={sub.faculty}
+                        onChange={(e) => handleSubjectChange(sub._uid, 'faculty', e.target.value)}
+                        placeholder="Faculty (optional)"
+                        className="sm:col-span-3 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
+                      />
+                      <div className="sm:col-span-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSubject(sub._uid)}
+                          className="p-2 rounded-lg text-[#9CA3AF] hover:text-[#F43F5E] hover:bg-[#F43F5E]/10 transition"
+                          title="Delete subject & its slots"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* TIMETABLE SLOTS EDITOR */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#1E6BFF]" />
+                  <span>Class Slots</span>
+                  <span className="tabular-nums text-xs font-medium text-[#9CA3AF]">
+                    ({timetableSlots.length})
+                  </span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleAddSlot}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B0C10] hover:bg-white/[0.05] border border-[#1F242D] hover:border-[#2E3646] text-xs font-semibold text-[#1E6BFF] transition-all"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Class Slot
+                </button>
+              </div>
+
+              <div className="space-y-3.5">
+                {DAY_OPTIONS.map((dayObj) => {
+                  const daySlots = slotsByDay[dayObj.value] || [];
+                  if (daySlots.length === 0) return null;
+
+                  return (
+                    <div
+                      key={dayObj.value}
+                      className="bg-[#0B0C10] border border-[#1F242D] rounded-xl overflow-hidden"
+                    >
+                      <div className="px-4 py-2 bg-white/[0.03] border-b border-[#1F242D] text-xs font-bold text-[#1E6BFF] uppercase tracking-wider">
+                        {dayObj.label}
+                      </div>
+                      <div className="divide-y divide-[#1F242D]">
+                        {daySlots.map((slot) => {
+                          const subjectOptions = subjects
+                            .map((s) => s.code || s.name)
+                            .filter(Boolean);
+                          const hasCurrentCode =
+                            slot.subjectCode &&
+                            subjectOptions.some(
+                              (opt) => opt.toUpperCase() === slot.subjectCode.toUpperCase()
+                            );
+
+                          return (
+                            <div
+                              key={slot._uid}
+                              className="grid grid-cols-1 lg:grid-cols-12 gap-2 p-2.5 items-center"
+                            >
+                              <select
+                                value={slot.subjectCode}
+                                onChange={(e) =>
+                                  handleSlotChange(slot._uid, 'subjectCode', e.target.value)
+                                }
+                                className="lg:col-span-3 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
+                              >
+                                <option value="">Select Subject</option>
+                                {!hasCurrentCode && slot.subjectCode && (
+                                  <option value={slot.subjectCode}>{slot.subjectCode}</option>
+                                )}
+                                {subjectOptions.map((code, i) => (
+                                  <option key={`${code}-${i}`} value={code}>
+                                    {code}
+                                  </option>
+                                ))}
+                              </select>
+
+                              <select
+                                value={slot.dayOfWeek}
+                                onChange={(e) =>
+                                  handleSlotChange(slot._uid, 'dayOfWeek', e.target.value)
+                                }
+                                className="lg:col-span-2 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
+                              >
+                                {DAY_OPTIONS.map((d) => (
+                                  <option key={d.value} value={d.value}>
+                                    {d.label}
+                                  </option>
+                                ))}
+                              </select>
+
+                              <input
+                                type="text"
+                                value={slot.startTime}
+                                onChange={(e) =>
+                                  handleSlotChange(slot._uid, 'startTime', e.target.value)
+                                }
+                                placeholder="Start (09:00)"
+                                className="tabular-nums lg:col-span-2 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs font-mono text-white focus:outline-none focus:border-[#1E6BFF]"
+                              />
+
+                              <input
+                                type="text"
+                                value={slot.endTime}
+                                onChange={(e) =>
+                                  handleSlotChange(slot._uid, 'endTime', e.target.value)
+                                }
+                                placeholder="End (10:00)"
+                                className="tabular-nums lg:col-span-2 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs font-mono text-white focus:outline-none focus:border-[#1E6BFF]"
+                              />
+
+                              <input
+                                type="text"
+                                value={slot.room}
+                                onChange={(e) =>
+                                  handleSlotChange(slot._uid, 'room', e.target.value)
+                                }
+                                placeholder="Room"
+                                className="lg:col-span-2 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
+                              />
+
+                              <div className="lg:col-span-1 flex justify-end">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteSlot(slot._uid)}
+                                  className="p-2 rounded-lg text-[#9CA3AF] hover:text-[#F43F5E] hover:bg-[#F43F5E]/10 transition"
+                                  title="Delete slot"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* HOLIDAYS EDITOR */
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#1E6BFF]" />
-                Subjects ({subjects.length})
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[#EAB308]" />
+                <span>Holidays</span>
+                <span className="tabular-nums text-xs font-medium text-[#9CA3AF]">
+                  ({holidays.length})
+                </span>
               </h3>
               <button
                 type="button"
-                onClick={handleAddSubject}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B0C10] hover:bg-white/5 border border-[#1F242D] text-xs font-medium text-[#1E6BFF] transition"
+                onClick={handleAddHoliday}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B0C10] hover:bg-white/[0.05] border border-[#1F242D] hover:border-[#2E3646] text-xs font-semibold text-[#1E6BFF] transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Add Subject
+                Add Holiday
               </button>
             </div>
 
-            {subjects.length === 0 ? (
+            {holidays.length === 0 ? (
               <p className="text-xs text-[#9CA3AF] p-4 rounded-xl bg-[#0B0C10] border border-[#1F242D]">
-                No subjects listed. Click &ldquo;+ Add Subject&rdquo; to create one.
+                No holidays listed. Click &ldquo;+ Add Holiday&rdquo; to add one.
               </p>
             ) : (
-              <div className="space-y-2.5">
-                {subjects.map((sub) => (
+              <div className="bg-[#0B0C10] border border-[#1F242D] rounded-xl divide-y divide-[#1F242D]">
+                {holidays.map((h) => (
                   <div
-                    key={sub._uid}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-xl bg-[#0B0C10] border border-[#1F242D] items-center"
+                    key={h._uid}
+                    className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-2.5 items-center"
                   >
                     <input
                       type="text"
-                      value={sub.name}
-                      onChange={(e) => handleSubjectChange(sub._uid, 'name', e.target.value)}
-                      placeholder="Subject Name"
-                      className="sm:col-span-5 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
+                      value={h.name}
+                      onChange={(e) => handleHolidayChange(h._uid, 'name', e.target.value)}
+                      placeholder="Holiday Name"
+                      className="sm:col-span-7 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
                     />
                     <input
-                      type="text"
-                      value={sub.code}
-                      onChange={(e) => handleSubjectChange(sub._uid, 'code', e.target.value)}
-                      placeholder="Code (e.g. CS501)"
-                      className="sm:col-span-3 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs font-mono text-white focus:outline-none focus:border-[#1E6BFF]"
-                    />
-                    <input
-                      type="text"
-                      value={sub.faculty}
-                      onChange={(e) => handleSubjectChange(sub._uid, 'faculty', e.target.value)}
-                      placeholder="Faculty (optional)"
-                      className="sm:col-span-3 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
+                      type="date"
+                      value={h.date}
+                      onChange={(e) => handleHolidayChange(h._uid, 'date', e.target.value)}
+                      className="tabular-nums sm:col-span-4 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
                     />
                     <div className="sm:col-span-1 flex justify-end">
                       <button
                         type="button"
-                        onClick={() => handleDeleteSubject(sub._uid)}
-                        className="p-2 rounded-lg text-[#9CA3AF] hover:text-rose-400 hover:bg-rose-500/10 transition"
-                        title="Delete subject & its slots"
+                        onClick={() => handleDeleteHoliday(h._uid)}
+                        className="p-2 rounded-lg text-[#9CA3AF] hover:text-[#F43F5E] hover:bg-[#F43F5E]/10 transition"
+                        title="Delete holiday"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -319,193 +511,8 @@ export default function IngestEditor({
               </div>
             )}
           </div>
-
-          {/* TIMETABLE SLOTS EDITOR */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#1E6BFF]" />
-                Class Slots ({timetableSlots.length})
-              </h3>
-              <button
-                type="button"
-                onClick={handleAddSlot}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B0C10] hover:bg-white/5 border border-[#1F242D] text-xs font-medium text-[#1E6BFF] transition"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add Class Slot
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              {DAY_OPTIONS.map((dayObj) => {
-                const daySlots = slotsByDay[dayObj.value] || [];
-                if (daySlots.length === 0) return null;
-
-                return (
-                  <div
-                    key={dayObj.value}
-                    className="bg-[#0B0C10] border border-[#1F242D] rounded-xl overflow-hidden"
-                  >
-                    <div className="px-4 py-2 bg-white/5 border-b border-[#1F242D] text-xs font-semibold text-[#1E6BFF]">
-                      {dayObj.label}
-                    </div>
-                    <div className="divide-y divide-[#1F242D]">
-                      {daySlots.map((slot) => {
-                        const subjectOptions = subjects
-                          .map((s) => s.code || s.name)
-                          .filter(Boolean);
-                        const hasCurrentCode =
-                          slot.subjectCode &&
-                          subjectOptions.some(
-                            (opt) => opt.toUpperCase() === slot.subjectCode.toUpperCase()
-                          );
-
-                        return (
-                          <div
-                            key={slot._uid}
-                            className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-3 items-center"
-                          >
-                            <select
-                              value={slot.subjectCode}
-                              onChange={(e) =>
-                                handleSlotChange(slot._uid, 'subjectCode', e.target.value)
-                              }
-                              className="lg:col-span-3 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
-                            >
-                              <option value="">Select Subject</option>
-                              {!hasCurrentCode && slot.subjectCode && (
-                                <option value={slot.subjectCode}>{slot.subjectCode}</option>
-                              )}
-                              {subjectOptions.map((code, i) => (
-                                <option key={`${code}-${i}`} value={code}>
-                                  {code}
-                                </option>
-                              ))}
-                            </select>
-
-                            <select
-                              value={slot.dayOfWeek}
-                              onChange={(e) =>
-                                handleSlotChange(slot._uid, 'dayOfWeek', e.target.value)
-                              }
-                              className="lg:col-span-2 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
-                            >
-                              {DAY_OPTIONS.map((d) => (
-                                <option key={d.value} value={d.value}>
-                                  {d.label}
-                                </option>
-                              ))}
-                            </select>
-
-                            <input
-                              type="text"
-                              value={slot.startTime}
-                              onChange={(e) =>
-                                handleSlotChange(slot._uid, 'startTime', e.target.value)
-                              }
-                              placeholder="Start (09:00)"
-                              className="lg:col-span-2 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs font-mono text-white focus:outline-none focus:border-[#1E6BFF]"
-                            />
-
-                            <input
-                              type="text"
-                              value={slot.endTime}
-                              onChange={(e) =>
-                                handleSlotChange(slot._uid, 'endTime', e.target.value)
-                              }
-                              placeholder="End (10:00)"
-                              className="lg:col-span-2 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs font-mono text-white focus:outline-none focus:border-[#1E6BFF]"
-                            />
-
-                            <input
-                              type="text"
-                              value={slot.room}
-                              onChange={(e) =>
-                                handleSlotChange(slot._uid, 'room', e.target.value)
-                              }
-                              placeholder="Room"
-                              className="lg:col-span-2 px-2.5 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
-                            />
-
-                            <div className="lg:col-span-1 flex justify-end">
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteSlot(slot._uid)}
-                                className="p-2 rounded-lg text-[#9CA3AF] hover:text-rose-400 hover:bg-rose-500/10 transition"
-                                title="Delete slot"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* HOLIDAYS EDITOR */
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#EAB308]" />
-              Holidays ({holidays.length})
-            </h3>
-            <button
-              type="button"
-              onClick={handleAddHoliday}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B0C10] hover:bg-white/5 border border-[#1F242D] text-xs font-medium text-[#1E6BFF] transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Holiday
-            </button>
-          </div>
-
-          {holidays.length === 0 ? (
-            <p className="text-xs text-[#9CA3AF] p-4 rounded-xl bg-[#0B0C10] border border-[#1F242D]">
-              No holidays listed. Click &ldquo;+ Add Holiday&rdquo; to add one.
-            </p>
-          ) : (
-            <div className="bg-[#0B0C10] border border-[#1F242D] rounded-xl divide-y divide-[#1F242D]">
-              {holidays.map((h) => (
-                <div
-                  key={h._uid}
-                  className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 items-center"
-                >
-                  <input
-                    type="text"
-                    value={h.name}
-                    onChange={(e) => handleHolidayChange(h._uid, 'name', e.target.value)}
-                    placeholder="Holiday Name"
-                    className="sm:col-span-7 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white focus:outline-none focus:border-[#1E6BFF]"
-                  />
-                  <input
-                    type="date"
-                    value={h.date}
-                    onChange={(e) => handleHolidayChange(h._uid, 'date', e.target.value)}
-                    className="sm:col-span-4 px-3 py-2 rounded-lg bg-[#121418] border border-[#1F242D] text-xs text-white [color-scheme:dark] focus:outline-none focus:border-[#1E6BFF]"
-                  />
-                  <div className="sm:col-span-1 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteHoliday(h._uid)}
-                      className="p-2 rounded-lg text-[#9CA3AF] hover:text-rose-400 hover:bg-rose-500/10 transition"
-                      title="Delete holiday"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

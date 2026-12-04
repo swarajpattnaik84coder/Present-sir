@@ -37,14 +37,17 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0C10] text-white flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
+    <div className="relative min-h-screen text-white flex items-center justify-center p-4 overflow-hidden">
+      {/* Subtle Electric Blue Accent Glow */}
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[320px] rounded-full bg-[#1E6BFF]/10 blur-[120px]" />
+
+      <div className="relative z-10 w-full max-w-md space-y-6">
         {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#1E6BFF]/15 border border-[#1E6BFF]/30 text-[#1E6BFF] mb-2">
+        <div className="text-center space-y-2.5">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1E6BFF] to-[#1557D6] text-white shadow-lg shadow-[#1E6BFF]/25 ring-1 ring-white/15 mb-1">
             <GraduationCap className="w-6 h-6" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-3xl font-extrabold tracking-tight">
             Present <span className="text-[#1E6BFF]">Sir</span>
           </h1>
           <p className="text-sm text-[#9CA3AF]">
@@ -52,14 +55,14 @@ export default function Login() {
           </p>
         </div>
 
-        {/* Auth Card */}
-        <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">Welcome back</h2>
+        {/* Elevated Auth Card */}
+        <div className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-white">Welcome back</h2>
             <button
               type="button"
               onClick={fillDemoCredentials}
-              className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[#1E6BFF]/10 hover:bg-[#1E6BFF]/20 text-[#1E6BFF] border border-[#1E6BFF]/30 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#1E6BFF]/10 hover:bg-[#1E6BFF]/20 text-[#1E6BFF] border border-[#1E6BFF]/30 transition-all"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Fill Demo Credentials
@@ -67,7 +70,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -105,7 +108,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#1E6BFF] hover:bg-[#1456d6] text-white font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white font-semibold text-sm shadow-lg shadow-[#1E6BFF]/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -118,9 +121,9 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="text-center text-xs text-[#9CA3AF] pt-2 border-t border-[#1F242D]">
+          <p className="text-center text-xs text-[#9CA3AF] pt-3 border-t border-[#1F242D]">
             Don&apos;t have an account?{' '}
-            <Link to="/register" className="text-[#1E6BFF] hover:underline font-medium">
+            <Link to="/register" className="text-[#1E6BFF] hover:underline font-semibold">
               Create one
             </Link>
           </p>

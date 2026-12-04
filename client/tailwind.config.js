@@ -7,6 +7,9 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+      },
       colors: {
         background: {
           DEFAULT: '#0B0C10',
@@ -22,7 +25,7 @@ export default {
         electric: {
           DEFAULT: '#1E6BFF',
           blue: '#1E6BFF',
-          hover: '#1456d6',
+          hover: '#1557D6',
         },
         amber: {
           alert: '#EAB308',

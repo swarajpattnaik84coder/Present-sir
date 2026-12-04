@@ -18,7 +18,7 @@ const FILTER_OPTIONS = ['ALL', 'CONDONATION', 'BATCH_CONSENSUS', 'TIMETABLE_INGE
 const agentBadgeStyle = {
   CONDONATION: 'bg-[#1E6BFF]/15 text-[#1E6BFF] border-[#1E6BFF]/30',
   BATCH_CONSENSUS: 'bg-[#EAB308]/15 text-[#EAB308] border-[#EAB308]/30',
-  TIMETABLE_INGEST: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+  TIMETABLE_INGEST: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
   SELF_HEALING: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
 };
 
@@ -75,10 +75,10 @@ export default function Approvals() {
 
   // --- UI ---
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             HITL Approvals Inbox
           </h1>
           <p className="text-sm text-[#9CA3AF] mt-1">
@@ -90,7 +90,7 @@ export default function Approvals() {
           type="button"
           onClick={fetchPending}
           disabled={loading}
-          className="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#121418] hover:bg-white/5 border border-[#1F242D] text-xs font-medium text-[#9CA3AF] hover:text-white transition"
+          className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-xl bg-[#121418] hover:bg-white/[0.04] border border-[#1F242D] hover:border-[#2E3646] text-xs font-semibold text-[#9CA3AF] hover:text-white transition-all"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -104,10 +104,10 @@ export default function Approvals() {
             key={opt}
             type="button"
             onClick={() => setFilter(opt)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+            className={`tabular-nums px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
               filter === opt
-                ? 'bg-[#1E6BFF] text-white border-[#1E6BFF]'
-                : 'bg-[#121418] text-[#9CA3AF] border-[#1F242D] hover:text-white'
+                ? 'bg-[#1E6BFF] text-white border-[#1E6BFF] shadow-sm shadow-[#1E6BFF]/25'
+                : 'bg-[#121418] text-[#9CA3AF] border-[#1F242D] hover:border-[#2E3646] hover:text-white'
             }`}
           >
             {opt === 'ALL' ? `All (${actions.length})` : opt}
@@ -116,7 +116,7 @@ export default function Approvals() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-sm flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -132,9 +132,11 @@ export default function Approvals() {
           ))}
         </div>
       ) : filteredActions.length === 0 ? (
-        <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-12 text-center space-y-2">
-          <Inbox className="w-9 h-9 text-[#9CA3AF] mx-auto" />
-          <p className="text-white font-semibold">Inbox Zero</p>
+        <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-12 text-center space-y-2.5">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/[0.04] border border-[#1F242D] text-[#9CA3AF]">
+            <Inbox className="w-6 h-6" />
+          </div>
+          <p className="text-white font-bold">Inbox Zero</p>
           <p className="text-xs text-[#9CA3AF]">
             No pending actions waiting for approval in this category.
           </p>
@@ -149,24 +151,24 @@ export default function Approvals() {
             return (
               <div
                 key={action._id}
-                className="bg-[#121418] border border-[#1F242D] rounded-2xl p-5 space-y-4"
+                className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-5 sm:p-6 space-y-4"
               >
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <span
-                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                           agentBadgeStyle[action.agentType] || agentBadgeStyle.CONDONATION
                         }`}
                       >
                         {action.agentType}
                       </span>
-                      <span className="text-xs text-[#9CA3AF]">
+                      <span className="tabular-nums text-xs text-[#9CA3AF]">
                         {new Date(action.createdAt).toLocaleString()}
                       </span>
                     </div>
 
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-semibold text-white leading-relaxed">
                       {action.summary || 'Staged action awaiting review'}
                     </p>
                   </div>
@@ -176,19 +178,19 @@ export default function Approvals() {
                       <button
                         type="button"
                         onClick={() => toggleDetails(action._id)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E6BFF] hover:bg-[#1456d6] text-white text-xs font-semibold transition"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white text-xs font-semibold shadow-md shadow-[#1E6BFF]/20 transition-all"
                       >
                         <PencilLine className="w-3.5 h-3.5" />
                         {isExpanded ? 'Hide Editor' : 'Review & Edit'}
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2.5 shrink-0">
                       <button
                         type="button"
                         disabled={isResolving}
                         onClick={() => handleResolve(action._id, 'APPROVE')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10B981]/15 hover:bg-[#10B981]/25 text-[#10B981] border border-[#10B981]/30 text-xs font-semibold transition-all disabled:opacity-60"
                       >
                         {isResolving ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -201,7 +203,7 @@ export default function Approvals() {
                         type="button"
                         disabled={isResolving}
                         onClick={() => handleResolve(action._id, 'REJECT')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F43F5E]/15 hover:bg-[#F43F5E]/25 text-[#F43F5E] border border-[#F43F5E]/30 text-xs font-semibold transition-all disabled:opacity-60"
                       >
                         <X className="w-3.5 h-3.5" />
                         Reject
@@ -227,7 +229,7 @@ export default function Approvals() {
                     <button
                       type="button"
                       onClick={() => toggleDetails(action._id)}
-                      className="inline-flex items-center gap-1.5 text-xs text-[#9CA3AF] hover:text-white transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9CA3AF] hover:text-white transition"
                     >
                       {isExpanded ? (
                         <ChevronUp className="w-3.5 h-3.5" />
@@ -238,7 +240,7 @@ export default function Approvals() {
                     </button>
 
                     {isExpanded && (
-                      <pre className="mt-2 p-4 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-xs text-[#9CA3AF] overflow-x-auto font-mono">
+                      <pre className="mt-2.5 p-4 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-xs text-[#9CA3AF] overflow-x-auto font-mono">
                         {JSON.stringify(action.payload, null, 2)}
                       </pre>
                     )}

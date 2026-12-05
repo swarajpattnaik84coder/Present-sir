@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import Layout from './components/Layout.jsx';
+import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -36,22 +37,22 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
+            <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
             <Route
-              path="/"
               element={
                 <ProtectedRoute>
                   <Layout />
                 </ProtectedRoute>
               }
             >
-              <Route index element={<Dashboard />} />
-              <Route path="today" element={<Today />} />
-              <Route path="import" element={<Import />} />
-              <Route path="agents" element={<Agents />} />
-              <Route path="approvals" element={<Approvals />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/today" element={<Today />} />
+              <Route path="/import" element={<Import />} />
+              <Route path="/agents" element={<Agents />} />
+              <Route path="/approvals" element={<Approvals />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

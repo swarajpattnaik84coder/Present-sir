@@ -328,7 +328,7 @@ export default function Import() {
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
                   <Link
-                    to="/"
+                    to="/dashboard"
                     className="inline-flex items-center gap-1 font-bold text-[#132224] dark:text-[#F3E9D2] hover:underline"
                   >
                     Dashboard <ArrowRight className="w-3 h-3" />
@@ -435,7 +435,7 @@ export default function Import() {
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
                   <Link
-                    to="/"
+                    to="/dashboard"
                     className="inline-flex items-center gap-1 font-bold text-[#132224] dark:text-[#F3E9D2] hover:underline"
                   >
                     Dashboard <ArrowRight className="w-3 h-3" />

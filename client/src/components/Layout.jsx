@@ -18,7 +18,7 @@ import { useTheme } from '../context/ThemeContext.jsx';
 import api from '../api/axios.js';
 
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/today', label: 'Today', icon: CalendarCheck },
   { to: '/import', label: 'Import', icon: Upload },
   { to: '/agents', label: 'Agents', icon: Bot },

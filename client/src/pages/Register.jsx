@@ -23,7 +23,7 @@ export default function Register() {
   const [submitting, setSubmitting] = useState(false);
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const handleChange = (e) => {
@@ -41,7 +41,7 @@ export default function Register() {
         semester: Number(form.semester) || 1,
         targetPercent: Number(form.targetPercent) || 75,
       });
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed. Please try again.');
     } finally {

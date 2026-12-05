@@ -10,8 +10,11 @@ import {
   Menu,
   X,
   GraduationCap,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import api from '../api/axios.js';
 
 const navItems = [
@@ -24,6 +27,7 @@ const navItems = [
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
@@ -65,26 +69,38 @@ export default function Layout() {
     .toUpperCase();
 
   return (
-    <div className="min-h-screen text-white flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#F3E9D2] dark:bg-[#0E1718] text-[#132224] dark:text-[#F3E9D2] flex flex-col md:flex-row transition-colors duration-200">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[#121418]/95 backdrop-blur-xl border-r border-[#1F242D]">
-        {/* Brand Mark */}
-        <div className="flex items-center gap-3 px-5 h-16 border-b border-[#1F242D]">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1E6BFF] to-[#1557D6] flex items-center justify-center shadow-lg shadow-[#1E6BFF]/25 ring-1 ring-white/15">
-            <GraduationCap className="w-5 h-5 text-white" />
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[#FAF4E6] dark:bg-[#152224] border-r border-[#D8CCB2] dark:border-[#24383B]">
+        {/* Brand Mark + Theme Toggle */}
+        <div className="flex items-center justify-between px-5 h-16 border-b border-[#D8CCB2] dark:border-[#24383B]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#FF5733] dark:bg-[#FF6542] flex items-center justify-center border border-[#132224] dark:border-white/15 shadow-[2px_2px_0px_#132224] dark:shadow-none">
+              <GraduationCap className="w-5 h-5 text-white" />
+            </div>
+            <div className="leading-tight">
+              <span className="font-display font-bold text-base tracking-tight text-[#132224] dark:text-[#F3E9D2] block">
+                Present <span className="text-[#FF5733] dark:text-[#FF6542]">Sir</span>
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#4E6264] dark:text-[#94ABA8]">
+                Attendance AI
+              </span>
+            </div>
           </div>
-          <div className="leading-tight">
-            <span className="font-bold text-base tracking-tight text-white block">
-              Present <span className="text-[#1E6BFF]">Sir</span>
-            </span>
-            <span className="text-[10px] font-medium uppercase tracking-widest text-[#9CA3AF]">
-              Attendance AI
-            </span>
-          </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle color theme"
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="p-2 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-[#132224] dark:text-[#F3E9D2] hover:border-[#132224] dark:hover:border-[#5FA8A1] transition-all"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-[#EAB308]" /> : <Moon className="w-4 h-4" />}
+          </button>
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+        <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -93,10 +109,10 @@ export default function Layout() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                  `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-[#1E6BFF]/15 text-[#1E6BFF] border border-[#1E6BFF]/30 shadow-sm shadow-[#1E6BFF]/10'
-                      : 'text-[#9CA3AF] hover:text-white hover:bg-white/[0.04] border border-transparent'
+                      ? 'bg-[#FF5733]/12 dark:bg-[#FF6542]/15 text-[#FF5733] dark:text-[#FF6542] border border-[#132224] dark:border-[#FF6542]/40 shadow-[2px_2px_0px_#132224] dark:shadow-none'
+                      : 'text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] hover:bg-[#F3E9D2]/70 dark:hover:bg-white/[0.04] border border-transparent'
                   }`
                 }
               >
@@ -105,7 +121,7 @@ export default function Layout() {
                   {item.label}
                 </span>
                 {item.showPendingBadge && pendingCount > 0 && (
-                  <span className="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAB308] text-[#0B0C10]">
+                  <span className="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D9822B] dark:bg-[#EAB308] text-white dark:text-[#0E1718]">
                     {pendingCount}
                   </span>
                 )}
@@ -115,24 +131,24 @@ export default function Layout() {
         </nav>
 
         {/* Compact Student Profile Card */}
-        <div className="p-3.5 border-t border-[#1F242D]">
-          <div className="p-3 rounded-xl bg-[#0B0C10] border border-[#1F242D] space-y-3">
+        <div className="p-3.5 border-t border-[#D8CCB2] dark:border-[#24383B]">
+          <div className="p-3 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#1E6BFF]/15 border border-[#1E6BFF]/30 text-[#1E6BFF] flex items-center justify-center text-xs font-bold shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[#4A827D]/15 dark:bg-[#5FA8A1]/15 border border-[#4A827D]/30 dark:border-[#5FA8A1]/30 text-[#4A827D] dark:text-[#5FA8A1] flex items-center justify-center text-xs font-bold shrink-0">
                 {initials}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-white truncate">
+                <p className="text-xs font-bold text-[#132224] dark:text-[#F3E9D2] truncate">
                   {user?.name || 'Student'}
                 </p>
-                <p className="text-[11px] text-[#9CA3AF] truncate">
+                <p className="text-[11px] text-[#4E6264] dark:text-[#94ABA8] truncate">
                   {sectionLabel || user?.email || 'No section set'}
                 </p>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-[#9CA3AF] hover:text-white bg-[#121418] hover:bg-white/[0.06] border border-[#1F242D] hover:border-[#2E3646] transition-all"
+              className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] hover:border-[#132224] dark:hover:border-[#5FA8A1] transition-all"
             >
               <LogOut className="w-3.5 h-3.5" />
               Logout
@@ -142,29 +158,37 @@ export default function Layout() {
       </aside>
 
       {/* Mobile Top Bar */}
-      <header className="md:hidden sticky top-0 z-30 bg-[#121418]/95 backdrop-blur-xl border-b border-[#1F242D]">
+      <header className="md:hidden sticky top-0 z-30 bg-[#FAF4E6] dark:bg-[#152224] border-b border-[#D8CCB2] dark:border-[#24383B]">
         <div className="flex items-center justify-between px-4 h-14">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1E6BFF] to-[#1557D6] flex items-center justify-center shadow-md shadow-[#1E6BFF]/20">
+            <div className="w-8 h-8 rounded-lg bg-[#FF5733] dark:bg-[#FF6542] flex items-center justify-center border border-[#132224] dark:border-white/15">
               <GraduationCap className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-base tracking-tight">
-              Present <span className="text-[#1E6BFF]">Sir</span>
+            <span className="font-display font-bold text-base tracking-tight text-[#132224] dark:text-[#F3E9D2]">
+              Present <span className="text-[#FF5733] dark:text-[#FF6542]">Sir</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {pendingCount > 0 && (
               <NavLink
                 to="/approvals"
-                className="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAB308] text-[#0B0C10]"
+                className="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D9822B] dark:bg-[#EAB308] text-white dark:text-[#0E1718]"
               >
                 {pendingCount}
               </NavLink>
             )}
             <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="p-2 rounded-lg bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-[#132224] dark:text-[#F3E9D2]"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-[#EAB308]" /> : <Moon className="w-4 h-4" />}
+            </button>
+            <button
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="p-2 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-white/5 border border-[#1F242D] transition"
+              className="p-2 rounded-lg text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] border border-[#D8CCB2] dark:border-[#24383B] bg-[#F3E9D2] dark:bg-[#0E1718] transition"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -174,7 +198,7 @@ export default function Layout() {
 
         {/* Mobile Drawer Navigation */}
         {mobileMenuOpen && (
-          <div className="px-3 pb-4 pt-2 border-t border-[#1F242D] space-y-1 bg-[#121418]">
+          <div className="px-3 pb-4 pt-2 border-t border-[#D8CCB2] dark:border-[#24383B] space-y-1 bg-[#FAF4E6] dark:bg-[#152224]">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -184,10 +208,10 @@ export default function Layout() {
                   end={item.end}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                       isActive
-                        ? 'bg-[#1E6BFF]/15 text-[#1E6BFF] border border-[#1E6BFF]/30'
-                        : 'text-[#9CA3AF] hover:text-white hover:bg-white/[0.04] border border-transparent'
+                        ? 'bg-[#FF5733]/12 dark:bg-[#FF6542]/15 text-[#FF5733] dark:text-[#FF6542] border border-[#132224] dark:border-[#FF6542]/40'
+                        : 'text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] border border-transparent'
                     }`
                   }
                 >
@@ -196,7 +220,7 @@ export default function Layout() {
                     {item.label}
                   </span>
                   {item.showPendingBadge && pendingCount > 0 && (
-                    <span className="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAB308] text-[#0B0C10]">
+                    <span className="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D9822B] dark:bg-[#EAB308] text-white dark:text-[#0E1718]">
                       {pendingCount}
                     </span>
                   )}
@@ -204,14 +228,18 @@ export default function Layout() {
               );
             })}
 
-            <div className="pt-3 mt-2 border-t border-[#1F242D] flex items-center justify-between px-2">
+            <div className="pt-3 mt-2 border-t border-[#D8CCB2] dark:border-[#24383B] flex items-center justify-between px-2">
               <div className="min-w-0 pr-2">
-                <p className="text-sm font-semibold text-white truncate">{user?.name}</p>
-                <p className="text-xs text-[#9CA3AF] truncate">{sectionLabel || user?.email}</p>
+                <p className="text-sm font-bold text-[#132224] dark:text-[#F3E9D2] truncate">
+                  {user?.name}
+                </p>
+                <p className="text-xs text-[#4E6264] dark:text-[#94ABA8] truncate">
+                  {sectionLabel || user?.email}
+                </p>
               </div>
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#9CA3AF] hover:text-white border border-[#1F242D] bg-[#0B0C10] shrink-0"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] border border-[#D8CCB2] dark:border-[#24383B] bg-[#F3E9D2] dark:bg-[#0E1718] shrink-0"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Logout

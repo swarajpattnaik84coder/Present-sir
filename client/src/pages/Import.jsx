@@ -178,23 +178,23 @@ export default function Import() {
   return (
     <div className="space-y-7">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#132224] dark:text-[#F3E9D2]">
           AI Schedule &amp; Calendar Import
         </h1>
-        <p className="text-sm text-[#9CA3AF] mt-1">
+        <p className="text-sm text-[#4E6264] dark:text-[#94ABA8] mt-1">
           Upload images or PDFs for Gemini extraction, then edit inline before saving
         </p>
       </div>
 
       {/* Segmented Pill Tabs */}
-      <div className="inline-flex p-1 rounded-2xl bg-[#121418] border border-[#1F242D] gap-1">
+      <div className="inline-flex p-1 rounded-2xl bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] shadow-[2px_2px_0px_#D8CCB2] dark:shadow-none gap-1">
         <button
           type="button"
           onClick={() => setActiveTab('timetable')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeTab === 'timetable'
-              ? 'bg-[#1E6BFF] text-white shadow-sm shadow-[#1E6BFF]/25'
-              : 'text-[#9CA3AF] hover:text-white'
+              ? 'bg-[#FF5733] dark:bg-[#FF6542] text-white border border-[#132224] dark:border-transparent'
+              : 'text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] border border-transparent'
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
@@ -205,8 +205,8 @@ export default function Import() {
           onClick={() => setActiveTab('holidays')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeTab === 'holidays'
-              ? 'bg-[#1E6BFF] text-white shadow-sm shadow-[#1E6BFF]/25'
-              : 'text-[#9CA3AF] hover:text-white'
+              ? 'bg-[#FF5733] dark:bg-[#FF6542] text-white border border-[#132224] dark:border-transparent'
+              : 'text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] border border-transparent'
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
@@ -219,22 +219,22 @@ export default function Import() {
         <div className="space-y-6">
           <form
             onSubmit={handleTimetableUpload}
-            className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-6 space-y-5"
+            className="bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] shadow-[3px_3px_0px_#D8CCB2] dark:shadow-none rounded-2xl p-6 space-y-5"
           >
             <div className="space-y-2.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#4E6264] dark:text-[#94ABA8]">
                 Timetable Files (Up to 5 images or PDFs)
               </label>
-              <label className="group flex flex-col items-center justify-center border-2 border-dashed border-[#1F242D] hover:border-[#1E6BFF]/60 rounded-2xl p-8 bg-[#0B0C10]/80 hover:bg-[#1E6BFF]/[0.03] cursor-pointer transition-all">
-                <div className="w-12 h-12 rounded-2xl bg-[#1E6BFF]/10 border border-[#1E6BFF]/25 flex items-center justify-center text-[#1E6BFF] mb-3 group-hover:scale-105 transition-transform">
+              <label className="group flex flex-col items-center justify-center border-2 border-dashed border-[#D8CCB2] dark:border-[#24383B] hover:border-[#FF5733] dark:hover:border-[#FF6542] rounded-2xl p-8 bg-[#F3E9D2]/70 dark:bg-[#0E1718]/80 cursor-pointer transition-all">
+                <div className="w-12 h-12 rounded-2xl bg-[#FF5733]/12 dark:bg-[#FF6542]/15 border border-[#FF5733]/30 dark:border-[#FF6542]/30 flex items-center justify-center text-[#FF5733] dark:text-[#FF6542] mb-3 group-hover:scale-105 transition-transform">
                   <Upload className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-semibold text-white">
+                <span className="text-sm font-bold text-[#132224] dark:text-[#F3E9D2]">
                   {ttFiles.length > 0
                     ? `${ttFiles.length} file(s) ready for extraction`
                     : 'Click to upload timetable images or PDFs'}
                 </span>
-                <span className="text-xs text-[#9CA3AF] mt-1">
+                <span className="text-xs text-[#4E6264] dark:text-[#94ABA8] mt-1">
                   PNG, JPG, WEBP, or PDF &bull; Max 5 files
                 </span>
                 <input
@@ -251,9 +251,9 @@ export default function Import() {
                   {ttFiles.map((f, i) => (
                     <span
                       key={i}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-white"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-[#132224] dark:text-[#F3E9D2]"
                     >
-                      <FileCheck2 className="w-3.5 h-3.5 text-[#1E6BFF]" />
+                      <FileCheck2 className="w-3.5 h-3.5 text-[#4A827D] dark:text-[#5FA8A1]" />
                       {f.name}
                     </span>
                   ))}
@@ -263,7 +263,7 @@ export default function Import() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
+                <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
                   Department (Optional)
                 </label>
                 <input
@@ -271,11 +271,11 @@ export default function Import() {
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   placeholder="Computer Science"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF] transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] placeholder-[#4E6264]/60 dark:placeholder-[#94ABA8]/50 focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] transition"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
+                <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
                   Semester (Optional)
                 </label>
                 <input
@@ -283,11 +283,11 @@ export default function Import() {
                   value={semester}
                   onChange={(e) => setSemester(e.target.value)}
                   placeholder="5"
-                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF] transition"
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] placeholder-[#4E6264]/60 dark:placeholder-[#94ABA8]/50 focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] transition"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
+                <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
                   Section (Optional)
                 </label>
                 <input
@@ -295,13 +295,13 @@ export default function Import() {
                   value={section}
                   onChange={(e) => setSection(e.target.value)}
                   placeholder="A"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF] transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] placeholder-[#4E6264]/60 dark:placeholder-[#94ABA8]/50 focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
+              <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
                 Filter Hint (Optional)
               </label>
               <input
@@ -309,33 +309,33 @@ export default function Import() {
                 value={filterHint}
                 onChange={(e) => setFilterHint(e.target.value)}
                 placeholder="e.g., Lab Group A1: extract only top lab in stacked cells"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-sm text-white placeholder-[#9CA3AF]/50 focus:outline-none focus:border-[#1E6BFF] transition"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] placeholder-[#4E6264]/60 dark:placeholder-[#94ABA8]/50 focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] transition"
               />
             </div>
 
             {ttError && (
-              <div className="p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs flex items-start gap-2">
+              <div className="p-3.5 rounded-xl bg-[#D93829]/10 dark:bg-[#F43F5E]/10 border border-[#D93829]/30 dark:border-[#F43F5E]/30 text-[#D93829] dark:text-[#F43F5E] text-xs font-medium flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{ttError}</span>
               </div>
             )}
 
             {ttSuccess && (
-              <div className="p-4 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 text-[#10B981] text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="p-4 rounded-xl bg-[#4A827D]/15 dark:bg-[#5FA8A1]/15 border border-[#4A827D]/30 dark:border-[#5FA8A1]/30 text-[#4A827D] dark:text-[#5FA8A1] text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span className="font-semibold">{ttSuccess}</span>
+                  <span className="font-bold">{ttSuccess}</span>
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
                   <Link
                     to="/"
-                    className="inline-flex items-center gap-1 font-semibold text-white hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#132224] dark:text-[#F3E9D2] hover:underline"
                   >
                     Dashboard <ArrowRight className="w-3 h-3" />
                   </Link>
                   <Link
                     to="/today"
-                    className="inline-flex items-center gap-1 font-semibold text-[#1E6BFF] hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#FF5733] dark:text-[#FF6542] hover:underline"
                   >
                     Today <ArrowRight className="w-3 h-3" />
                   </Link>
@@ -346,7 +346,7 @@ export default function Import() {
             <button
               type="submit"
               disabled={ttLoading}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white text-sm font-semibold shadow-lg shadow-[#1E6BFF]/20 transition-all disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF5733] hover:bg-[#E04524] dark:bg-[#FF6542] dark:hover:bg-[#FF5029] text-white text-sm font-semibold border border-[#132224] dark:border-transparent shadow-[2px_2px_0px_#132224] dark:shadow-none transition-all disabled:opacity-60"
             >
               {ttLoading ? (
                 <>
@@ -378,22 +378,22 @@ export default function Import() {
         <div className="space-y-6">
           <form
             onSubmit={handleHolidayUpload}
-            className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-6 space-y-5"
+            className="bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] shadow-[3px_3px_0px_#D8CCB2] dark:shadow-none rounded-2xl p-6 space-y-5"
           >
             <div className="space-y-2.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#4E6264] dark:text-[#94ABA8]">
                 Holiday Calendar Files (Up to 5 images or PDFs)
               </label>
-              <label className="group flex flex-col items-center justify-center border-2 border-dashed border-[#1F242D] hover:border-[#1E6BFF]/60 rounded-2xl p-8 bg-[#0B0C10]/80 hover:bg-[#1E6BFF]/[0.03] cursor-pointer transition-all">
-                <div className="w-12 h-12 rounded-2xl bg-[#1E6BFF]/10 border border-[#1E6BFF]/25 flex items-center justify-center text-[#1E6BFF] mb-3 group-hover:scale-105 transition-transform">
+              <label className="group flex flex-col items-center justify-center border-2 border-dashed border-[#D8CCB2] dark:border-[#24383B] hover:border-[#FF5733] dark:hover:border-[#FF6542] rounded-2xl p-8 bg-[#F3E9D2]/70 dark:bg-[#0E1718]/80 cursor-pointer transition-all">
+                <div className="w-12 h-12 rounded-2xl bg-[#FF5733]/12 dark:bg-[#FF6542]/15 border border-[#FF5733]/30 dark:border-[#FF6542]/30 flex items-center justify-center text-[#FF5733] dark:text-[#FF6542] mb-3 group-hover:scale-105 transition-transform">
                   <Upload className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-semibold text-white">
+                <span className="text-sm font-bold text-[#132224] dark:text-[#F3E9D2]">
                   {holFiles.length > 0
                     ? `${holFiles.length} file(s) ready for extraction`
                     : 'Click to upload holiday calendar images or PDFs'}
                 </span>
-                <span className="text-xs text-[#9CA3AF] mt-1">
+                <span className="text-xs text-[#4E6264] dark:text-[#94ABA8] mt-1">
                   PNG, JPG, WEBP, or PDF &bull; Max 5 files
                 </span>
                 <input
@@ -410,9 +410,9 @@ export default function Import() {
                   {holFiles.map((f, i) => (
                     <span
                       key={i}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-white"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-[#132224] dark:text-[#F3E9D2]"
                     >
-                      <FileCheck2 className="w-3.5 h-3.5 text-[#1E6BFF]" />
+                      <FileCheck2 className="w-3.5 h-3.5 text-[#4A827D] dark:text-[#5FA8A1]" />
                       {f.name}
                     </span>
                   ))}
@@ -421,28 +421,28 @@ export default function Import() {
             </div>
 
             {holError && (
-              <div className="p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-xs flex items-start gap-2">
+              <div className="p-3.5 rounded-xl bg-[#D93829]/10 dark:bg-[#F43F5E]/10 border border-[#D93829]/30 dark:border-[#F43F5E]/30 text-[#D93829] dark:text-[#F43F5E] text-xs font-medium flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{holError}</span>
               </div>
             )}
 
             {holSuccess && (
-              <div className="p-4 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 text-[#10B981] text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="p-4 rounded-xl bg-[#4A827D]/15 dark:bg-[#5FA8A1]/15 border border-[#4A827D]/30 dark:border-[#5FA8A1]/30 text-[#4A827D] dark:text-[#5FA8A1] text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span className="font-semibold">{holSuccess}</span>
+                  <span className="font-bold">{holSuccess}</span>
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
                   <Link
                     to="/"
-                    className="inline-flex items-center gap-1 font-semibold text-white hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#132224] dark:text-[#F3E9D2] hover:underline"
                   >
                     Dashboard <ArrowRight className="w-3 h-3" />
                   </Link>
                   <Link
                     to="/today"
-                    className="inline-flex items-center gap-1 font-semibold text-[#1E6BFF] hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#FF5733] dark:text-[#FF6542] hover:underline"
                   >
                     Today <ArrowRight className="w-3 h-3" />
                   </Link>
@@ -453,7 +453,7 @@ export default function Import() {
             <button
               type="submit"
               disabled={holLoading}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white text-sm font-semibold shadow-lg shadow-[#1E6BFF]/20 transition-all disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF5733] hover:bg-[#E04524] dark:bg-[#FF6542] dark:hover:bg-[#FF5029] text-white text-sm font-semibold border border-[#132224] dark:border-transparent shadow-[2px_2px_0px_#132224] dark:shadow-none transition-all disabled:opacity-60"
             >
               {holLoading ? (
                 <>

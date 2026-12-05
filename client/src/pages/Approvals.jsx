@@ -16,10 +16,14 @@ import IngestEditor from '../components/IngestEditor.jsx';
 const FILTER_OPTIONS = ['ALL', 'CONDONATION', 'BATCH_CONSENSUS', 'TIMETABLE_INGEST'];
 
 const agentBadgeStyle = {
-  CONDONATION: 'bg-[#1E6BFF]/15 text-[#1E6BFF] border-[#1E6BFF]/30',
-  BATCH_CONSENSUS: 'bg-[#EAB308]/15 text-[#EAB308] border-[#EAB308]/30',
-  TIMETABLE_INGEST: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
-  SELF_HEALING: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+  CONDONATION:
+    'bg-[#FF5733]/12 dark:bg-[#FF6542]/15 text-[#FF5733] dark:text-[#FF6542] border-[#FF5733]/30 dark:border-[#FF6542]/30',
+  BATCH_CONSENSUS:
+    'bg-[#D9822B]/15 dark:bg-[#EAB308]/15 text-[#D9822B] dark:text-[#EAB308] border-[#D9822B]/30 dark:border-[#EAB308]/30',
+  TIMETABLE_INGEST:
+    'bg-[#4A827D]/15 dark:bg-[#5FA8A1]/15 text-[#4A827D] dark:text-[#5FA8A1] border-[#4A827D]/30 dark:border-[#5FA8A1]/30',
+  SELF_HEALING:
+    'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30',
 };
 
 export default function Approvals() {
@@ -78,10 +82,10 @@ export default function Approvals() {
     <div className="space-y-7">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#132224] dark:text-[#F3E9D2]">
             HITL Approvals Inbox
           </h1>
-          <p className="text-sm text-[#9CA3AF] mt-1">
+          <p className="text-sm text-[#4E6264] dark:text-[#94ABA8] mt-1">
             Review, edit, and approve or reject agent-staged database mutations
           </p>
         </div>
@@ -90,7 +94,7 @@ export default function Approvals() {
           type="button"
           onClick={fetchPending}
           disabled={loading}
-          className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-xl bg-[#121418] hover:bg-white/[0.04] border border-[#1F242D] hover:border-[#2E3646] text-xs font-semibold text-[#9CA3AF] hover:text-white transition-all"
+          className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-xl bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] hover:border-[#132224] dark:hover:border-[#5FA8A1] text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] shadow-[2px_2px_0px_#D8CCB2] dark:shadow-none transition-all"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -106,8 +110,8 @@ export default function Approvals() {
             onClick={() => setFilter(opt)}
             className={`tabular-nums px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
               filter === opt
-                ? 'bg-[#1E6BFF] text-white border-[#1E6BFF] shadow-sm shadow-[#1E6BFF]/25'
-                : 'bg-[#121418] text-[#9CA3AF] border-[#1F242D] hover:border-[#2E3646] hover:text-white'
+                ? 'bg-[#FF5733] dark:bg-[#FF6542] text-white border-[#132224] dark:border-transparent shadow-[2px_2px_0px_#132224] dark:shadow-none'
+                : 'bg-[#FAF4E6] dark:bg-[#152224] text-[#4E6264] dark:text-[#94ABA8] border-[#D8CCB2] dark:border-[#24383B] hover:border-[#132224] dark:hover:border-[#5FA8A1] hover:text-[#132224] dark:hover:text-[#F3E9D2]'
             }`}
           >
             {opt === 'ALL' ? `All (${actions.length})` : opt}
@@ -116,7 +120,7 @@ export default function Approvals() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-2xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F43F5E] text-sm flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-[#D93829]/10 dark:bg-[#F43F5E]/10 border border-[#D93829]/30 dark:border-[#F43F5E]/30 text-[#D93829] dark:text-[#F43F5E] text-sm font-medium flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -127,17 +131,17 @@ export default function Approvals() {
           {[1, 2].map((n) => (
             <div
               key={n}
-              className="h-32 rounded-2xl bg-[#121418] border border-[#1F242D] animate-pulse"
+              className="h-32 rounded-2xl bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] animate-pulse"
             />
           ))}
         </div>
       ) : filteredActions.length === 0 ? (
-        <div className="bg-[#121418] border border-[#1F242D] rounded-2xl p-12 text-center space-y-2.5">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/[0.04] border border-[#1F242D] text-[#9CA3AF]">
+        <div className="bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] shadow-[3px_3px_0px_#D8CCB2] dark:shadow-none rounded-2xl p-12 text-center space-y-2.5">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-[#4E6264] dark:text-[#94ABA8]">
             <Inbox className="w-6 h-6" />
           </div>
-          <p className="text-white font-bold">Inbox Zero</p>
-          <p className="text-xs text-[#9CA3AF]">
+          <p className="font-display text-[#132224] dark:text-[#F3E9D2] font-bold">Inbox Zero</p>
+          <p className="text-xs text-[#4E6264] dark:text-[#94ABA8]">
             No pending actions waiting for approval in this category.
           </p>
         </div>
@@ -151,7 +155,7 @@ export default function Approvals() {
             return (
               <div
                 key={action._id}
-                className="bg-[#121418] border border-[#1F242D] hover:border-[#2E3646] transition-all rounded-2xl p-5 sm:p-6 space-y-4"
+                className="bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] hover:border-[#132224] dark:hover:border-[#5FA8A1]/50 shadow-[3px_3px_0px_#D8CCB2] dark:shadow-none transition-all rounded-2xl p-5 sm:p-6 space-y-4"
               >
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                   <div className="space-y-2">
@@ -163,12 +167,12 @@ export default function Approvals() {
                       >
                         {action.agentType}
                       </span>
-                      <span className="tabular-nums text-xs text-[#9CA3AF]">
+                      <span className="tabular-nums text-xs text-[#4E6264] dark:text-[#94ABA8]">
                         {new Date(action.createdAt).toLocaleString()}
                       </span>
                     </div>
 
-                    <p className="text-sm font-semibold text-white leading-relaxed">
+                    <p className="text-sm font-semibold text-[#132224] dark:text-[#F3E9D2] leading-relaxed">
                       {action.summary || 'Staged action awaiting review'}
                     </p>
                   </div>
@@ -178,7 +182,7 @@ export default function Approvals() {
                       <button
                         type="button"
                         onClick={() => toggleDetails(action._id)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E6BFF] hover:bg-[#1557D6] text-white text-xs font-semibold shadow-md shadow-[#1E6BFF]/20 transition-all"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF5733] hover:bg-[#E04524] dark:bg-[#FF6542] dark:hover:bg-[#FF5029] text-white text-xs font-semibold border border-[#132224] dark:border-transparent shadow-[2px_2px_0px_#132224] dark:shadow-none transition-all"
                       >
                         <PencilLine className="w-3.5 h-3.5" />
                         {isExpanded ? 'Hide Editor' : 'Review & Edit'}
@@ -190,7 +194,7 @@ export default function Approvals() {
                         type="button"
                         disabled={isResolving}
                         onClick={() => handleResolve(action._id, 'APPROVE')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10B981]/15 hover:bg-[#10B981]/25 text-[#10B981] border border-[#10B981]/30 text-xs font-semibold transition-all disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4A827D]/15 dark:bg-[#5FA8A1]/15 hover:bg-[#4A827D]/25 dark:hover:bg-[#5FA8A1]/25 text-[#4A827D] dark:text-[#5FA8A1] border border-[#4A827D]/35 dark:border-[#5FA8A1]/30 text-xs font-semibold transition-all disabled:opacity-60"
                       >
                         {isResolving ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -203,7 +207,7 @@ export default function Approvals() {
                         type="button"
                         disabled={isResolving}
                         onClick={() => handleResolve(action._id, 'REJECT')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F43F5E]/15 hover:bg-[#F43F5E]/25 text-[#F43F5E] border border-[#F43F5E]/30 text-xs font-semibold transition-all disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D93829]/12 dark:bg-[#F43F5E]/15 hover:bg-[#D93829]/20 dark:hover:bg-[#F43F5E]/25 text-[#D93829] dark:text-[#F43F5E] border border-[#D93829]/30 dark:border-[#F43F5E]/30 text-xs font-semibold transition-all disabled:opacity-60"
                       >
                         <X className="w-3.5 h-3.5" />
                         Reject
@@ -229,7 +233,7 @@ export default function Approvals() {
                     <button
                       type="button"
                       onClick={() => toggleDetails(action._id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9CA3AF] hover:text-white transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] transition"
                     >
                       {isExpanded ? (
                         <ChevronUp className="w-3.5 h-3.5" />
@@ -240,7 +244,7 @@ export default function Approvals() {
                     </button>
 
                     {isExpanded && (
-                      <pre className="mt-2.5 p-4 rounded-xl bg-[#0B0C10] border border-[#1F242D] text-xs text-[#9CA3AF] overflow-x-auto font-mono">
+                      <pre className="mt-2.5 p-4 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-xs text-[#4E6264] dark:text-[#94ABA8] overflow-x-auto font-mono">
                         {JSON.stringify(action.payload, null, 2)}
                       </pre>
                     )}

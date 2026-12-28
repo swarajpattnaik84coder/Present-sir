@@ -12,6 +12,8 @@ import {
   GraduationCap,
   Sun,
   Moon,
+  CalendarRange,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
@@ -26,11 +28,57 @@ const navItems = [
 ];
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfile } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsForm, setSettingsForm] = useState({
+    semesterStartDate: '',
+    semesterEndDate: '',
+    targetPercent: 75,
+  });
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsError, setSettingsError] = useState('');
+
+  const openSemesterSettings = () => {
+    const toDateInput = (val) => (val ? String(val).split('T')[0] : '');
+    setSettingsForm({
+      semesterStartDate: toDateInput(user?.semesterStartDate),
+      semesterEndDate: toDateInput(user?.semesterEndDate),
+      targetPercent: user?.targetPercent || 75,
+    });
+    setSettingsError('');
+    setSettingsOpen(true);
+  };
+
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    setSettingsError('');
+    if (
+      settingsForm.semesterStartDate &&
+      settingsForm.semesterEndDate &&
+      settingsForm.semesterStartDate > settingsForm.semesterEndDate
+    ) {
+      setSettingsError('Semester start date must be on or before semester end date.');
+      return;
+    }
+    setSettingsSaving(true);
+    try {
+      await updateProfile({
+        semesterStartDate: settingsForm.semesterStartDate || null,
+        semesterEndDate: settingsForm.semesterEndDate || null,
+        targetPercent: Number(settingsForm.targetPercent) || 75,
+      });
+      setSettingsOpen(false);
+      window.dispatchEvent(new Event('semester:updated'));
+    } catch (err) {
+      setSettingsError(err.response?.data?.error || 'Failed to update semester settings.');
+    } finally {
+      setSettingsSaving(false);
+    }
+  };
 
   const fetchPendingCount = useCallback(async () => {
     try {
@@ -147,6 +195,13 @@ export default function Layout() {
               </div>
             </div>
             <button
+              onClick={openSemesterSettings}
+              className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#132224] dark:text-[#F3E9D2] bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] hover:border-[#132224] dark:hover:border-[#5FA8A1] transition-all"
+            >
+              <CalendarRange className="w-3.5 h-3.5 text-[#FF5733] dark:text-[#FF6542]" />
+              Semester Dates
+            </button>
+            <button
               onClick={handleLogout}
               className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2] bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] hover:border-[#132224] dark:hover:border-[#5FA8A1] transition-all"
             >
@@ -255,6 +310,96 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
+
+      {/* Semester Settings Modal */}
+      {settingsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] rounded-2xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold text-[#132224] dark:text-[#F3E9D2]">
+                Semester Settings
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                className="p-1.5 rounded-lg text-[#4E6264] dark:text-[#94ABA8] hover:text-[#132224] dark:hover:text-[#F3E9D2]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {settingsError && (
+              <div className="p-3 rounded-xl bg-[#D93829]/10 dark:bg-[#F43F5E]/10 border border-[#D93829]/30 dark:border-[#F43F5E]/30 text-[#D93829] dark:text-[#F43F5E] text-xs font-medium">
+                {settingsError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveSettings} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
+                  Semester Start Date
+                </label>
+                <input
+                  type="date"
+                  value={settingsForm.semesterStartDate}
+                  onChange={(e) =>
+                    setSettingsForm((prev) => ({ ...prev, semesterStartDate: e.target.value }))
+                  }
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] dark:[color-scheme:dark]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
+                  Semester End Date
+                </label>
+                <input
+                  type="date"
+                  value={settingsForm.semesterEndDate}
+                  onChange={(e) =>
+                    setSettingsForm((prev) => ({ ...prev, semesterEndDate: e.target.value }))
+                  }
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] dark:[color-scheme:dark]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
+                  Target Attendance (%)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={settingsForm.targetPercent}
+                  onChange={(e) =>
+                    setSettingsForm((prev) => ({ ...prev, targetPercent: e.target.value }))
+                  }
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] border border-[#D8CCB2] dark:border-[#24383B] bg-[#F3E9D2] dark:bg-[#0E1718]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={settingsSaving}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF5733] hover:bg-[#E04524] dark:bg-[#FF6542] dark:hover:bg-[#FF5029] text-white text-xs font-semibold disabled:opacity-60"
+                >
+                  {settingsSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

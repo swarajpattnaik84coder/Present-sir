@@ -18,6 +18,8 @@ export default function Register() {
     semester: 5,
     section: 'A',
     targetPercent: 75,
+    semesterStartDate: '',
+    semesterEndDate: '',
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -34,12 +36,22 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (
+      form.semesterStartDate &&
+      form.semesterEndDate &&
+      form.semesterStartDate > form.semesterEndDate
+    ) {
+      setError('Semester start date must be on or before semester end date.');
+      return;
+    }
     setSubmitting(true);
     try {
       await register({
         ...form,
         semester: Number(form.semester) || 1,
         targetPercent: Number(form.targetPercent) || 75,
+        semesterStartDate: form.semesterStartDate || null,
+        semesterEndDate: form.semesterEndDate || null,
       });
       navigate('/dashboard');
     } catch (err) {
@@ -195,6 +207,32 @@ export default function Register() {
                   value={form.targetPercent}
                   onChange={handleChange}
                   className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
+                  Semester Start Date
+                </label>
+                <input
+                  type="date"
+                  name="semesterStartDate"
+                  value={form.semesterStartDate}
+                  onChange={handleChange}
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] transition dark:[color-scheme:dark]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1.5">
+                  Semester End Date
+                </label>
+                <input
+                  type="date"
+                  name="semesterEndDate"
+                  value={form.semesterEndDate}
+                  onChange={handleChange}
+                  className="tabular-nums w-full px-3.5 py-2.5 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-sm text-[#132224] dark:text-[#F3E9D2] focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542] transition dark:[color-scheme:dark]"
                 />
               </div>
             </div>

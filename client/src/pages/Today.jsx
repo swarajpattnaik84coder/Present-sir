@@ -142,6 +142,19 @@ export default function Today() {
         </div>
       </div>
 
+      {/* Out of Semester Banner */}
+      {!loading && !schedule.isHoliday && schedule.outOfSemester && (
+        <div className="p-4 rounded-2xl bg-[#D9822B]/10 dark:bg-[#EAB308]/10 border border-[#D9822B]/35 dark:border-[#EAB308]/30 text-[#D9822B] dark:text-[#EAB308] text-xs font-medium flex items-center gap-2.5">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>
+            This date falls outside your configured semester dates
+            {schedule.semesterStartDate || schedule.semesterEndDate
+              ? ` (${schedule.semesterStartDate || '...'} to ${schedule.semesterEndDate || '...'})`
+              : ''}.
+          </span>
+        </div>
+      )}
+
       {/* Error Banner */}
       {error && (
         <div className="p-4 rounded-2xl bg-[#D93829]/10 dark:bg-[#F43F5E]/10 border border-[#D93829]/30 dark:border-[#F43F5E]/30 text-[#D93829] dark:text-[#F43F5E] text-sm font-medium flex items-center gap-2.5">

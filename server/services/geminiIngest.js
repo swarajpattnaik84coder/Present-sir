@@ -36,6 +36,8 @@ const TIMETABLE_SCHEMA = {
 const HOLIDAY_SCHEMA = {
   type: 'OBJECT',
   properties: {
+    semesterStartDate: { type: 'STRING' },
+    semesterEndDate: { type: 'STRING' },
     holidays: {
       type: 'ARRAY',
       items: {
@@ -125,7 +127,8 @@ Rules:
 1. Merge holidays across all attached documents. If a holiday on the same date appears across multiple documents, deduplicate it.
 2. Date must strictly be formatted as "YYYY-MM-DD" (e.g., "2026-11-27"). If the year is not mentioned, assume the current academic year 2026.
 3. Name must be the name or description of the holiday/observance.
-4. Return ONLY a valid JSON object matching the requested schema.`;
+4. If the calendar mentions semester start (e.g., "Commencement of Classes") or semester end (e.g., "Last Instructional Day" / "End of Semester"), extract them as "YYYY-MM-DD" in semesterStartDate and semesterEndDate; otherwise omit them or return empty string.
+5. Return ONLY a valid JSON object matching the requested schema.`;
 
   return generateStructuredJSON(prompt, HOLIDAY_SCHEMA, fileList);
 }

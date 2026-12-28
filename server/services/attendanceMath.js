@@ -356,6 +356,108 @@ export function simulateAbsenceRange({
 }
 
 /**
+ * Counts scheduled classes per subject across an inclusive date range,
+ * excluding holidays and respecting timetable slot weights.
+ *
+ * @param {Object} options
+ * @param {Object|Array} options.timetable - Weekly timetable configuration
+ * @param {Array} [options.holidays=[]] - Array of holiday dates (Date objects or strings)
+ * @param {Date|string} options.startDate - Range start date (inclusive)
+ * @param {Date|string} options.endDate - Range end date (inclusive)
+ * @returns {{ totalClasses: number, bySubject: Object<string, number> }}
+ */
+export function countScheduledClassesInRange({
+  timetable = {},
+  holidays = [],
+  startDate,
+  endDate,
+} = {}) {
+  if (!startDate || !endDate) {
+    return { totalClasses: 0, bySubject: {} };
+  }
+
+  const start = normalizeDate(startDate);
+  const end = normalizeDate(endDate);
+  if (start > end) {
+    return { totalClasses: 0, bySubject: {} };
+  }
+
+  const holidaySet = new Set();
+  if (Array.isArray(holidays)) {
+    for (const h of holidays) {
+      if (!h) continue;
+      const rawDate = typeof h === 'object' && h.date ? h.date : h;
+      holidaySet.add(toDateString(normalizeDate(rawDate)));
+    }
+  }
+
+  const bySubject = {};
+  let totalClasses = 0;
+
+  const current = new Date(start);
+  while (current <= end) {
+    const dateStr = toDateString(current);
+    if (!holidaySet.has(dateStr)) {
+      const slots = getSlotsForDate(timetable, current);
+      for (const slot of slots) {
+        const subId = slot.subjectId || slot.subject || slot.code || slot.id;
+        if (subId) {
+          const weight = typeof slot.weight === 'number' && slot.weight > 0 ? slot.weight : 1;
+          bySubject[subId] = (bySubject[subId] || 0) + weight;
+          totalClasses += weight;
+        }
+      }
+    }
+    current.setDate(current.getDate() + 1);
+  }
+
+  return { totalClasses, bySubject };
+}
+
+/**
+ * Clamps a [startDate, endDate] range to [semesterStartDate, semesterEndDate] when defined.
+ *
+ * @param {Date|string} startDate
+ * @param {Date|string} endDate
+ * @param {Date|string|null} [semesterStartDate]
+ * @param {Date|string|null} [semesterEndDate]
+ * @returns {{ startDate: string, endDate: string, wasClamped: boolean, isOutsideSemester: boolean }}
+ */
+export function clampDateRangeToSemester(
+  startDate,
+  endDate,
+  semesterStartDate = null,
+  semesterEndDate = null
+) {
+  let start = normalizeDate(startDate);
+  let end = normalizeDate(endDate);
+  let wasClamped = false;
+
+  if (semesterStartDate) {
+    const semStart = normalizeDate(semesterStartDate);
+    if (start < semStart) {
+      start = semStart;
+      wasClamped = true;
+    }
+  }
+
+  if (semesterEndDate) {
+    const semEnd = normalizeDate(semesterEndDate);
+    if (end > semEnd) {
+      end = semEnd;
+      wasClamped = true;
+    }
+  }
+
+  return {
+    startDate: toDateString(start),
+    endDate: toDateString(end),
+    wasClamped,
+    isOutsideSemester: start > end,
+  };
+}
+
+/**
  * Returns the maximum possible semester-end attendance percentage assuming
  * 100% attendance across all remainingClasses (Detention Shield projection).
  *

@@ -66,6 +66,12 @@ router.post('/register', async (req, res) => {
       });
     }
 
+    if (semesterStartDate && semesterEndDate && new Date(semesterStartDate) > new Date(semesterEndDate)) {
+      return res.status(400).json({
+        error: 'Semester start date must be on or before semester end date.',
+      });
+    }
+
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
@@ -159,6 +165,78 @@ router.get('/me', requireAuth, async (req, res) => {
     console.error('Fetch profile error:', error);
     return res.status(500).json({
       error: 'Failed to fetch user profile.',
+    });
+  }
+});
+
+/**
+ * PUT /api/auth/profile
+ * Update semester dates and academic profile settings for the authenticated user
+ */
+router.put('/profile', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const {
+      semesterStartDate,
+      semesterEndDate,
+      targetPercent,
+      semester,
+      section,
+      department,
+    } = req.body;
+
+    const nextStart =
+      semesterStartDate !== undefined
+        ? semesterStartDate
+          ? new Date(semesterStartDate)
+          : null
+        : user.semesterStartDate;
+    const nextEnd =
+      semesterEndDate !== undefined
+        ? semesterEndDate
+          ? new Date(semesterEndDate)
+          : null
+        : user.semesterEndDate;
+
+    if (nextStart && Number.isNaN(nextStart.getTime())) {
+      return res.status(400).json({ error: 'Invalid semesterStartDate.' });
+    }
+    if (nextEnd && Number.isNaN(nextEnd.getTime())) {
+      return res.status(400).json({ error: 'Invalid semesterEndDate.' });
+    }
+    if (nextStart && nextEnd && nextStart > nextEnd) {
+      return res.status(400).json({
+        error: 'Semester start date must be on or before semester end date.',
+      });
+    }
+
+    if (targetPercent !== undefined) {
+      const pct = Number(targetPercent);
+      if (Number.isNaN(pct) || pct < 1 || pct > 100) {
+        return res.status(400).json({ error: 'targetPercent must be between 1 and 100.' });
+      }
+      user.targetPercent = pct;
+    }
+
+    if (semesterStartDate !== undefined) user.semesterStartDate = nextStart;
+    if (semesterEndDate !== undefined) user.semesterEndDate = nextEnd;
+    if (semester !== undefined) user.semester = semester;
+    if (section !== undefined) user.section = section;
+    if (department !== undefined) user.department = department;
+
+    await user.save();
+
+    return res.json({
+      user: formatUserResponse(user),
+    });
+  } catch (error) {
+    console.error('Update profile error:', error);
+    return res.status(500).json({
+      error: 'Failed to update user profile.',
     });
   }
 });

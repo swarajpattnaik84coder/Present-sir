@@ -194,6 +194,27 @@ router.post('/confirm/:pendingActionId', async (req, res) => {
       }
     }
 
+    // 3. Process confirmed semester dates if present (HITL)
+    if (finalPayload.semesterStartDate || finalPayload.semesterEndDate) {
+      const userUpdate = {};
+      if (finalPayload.semesterStartDate) {
+        const parsedStart = new Date(finalPayload.semesterStartDate);
+        if (!Number.isNaN(parsedStart.getTime())) {
+          userUpdate.semesterStartDate = parsedStart;
+        }
+      }
+      if (finalPayload.semesterEndDate) {
+        const parsedEnd = new Date(finalPayload.semesterEndDate);
+        if (!Number.isNaN(parsedEnd.getTime())) {
+          userUpdate.semesterEndDate = parsedEnd;
+        }
+      }
+      if (Object.keys(userUpdate).length > 0) {
+        await User.findByIdAndUpdate(req.userId, userUpdate);
+        savedRecords.semesterDates = userUpdate;
+      }
+    }
+
     pendingAction.status = 'APPROVED';
     pendingAction.payload = finalPayload;
     await pendingAction.save();

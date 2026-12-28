@@ -59,6 +59,12 @@ export default function IngestEditor({
       date: h.date || '',
     }))
   );
+  const [semesterStartDate, setSemesterStartDate] = useState(
+    initialPayload?.semesterStartDate || ''
+  );
+  const [semesterEndDate, setSemesterEndDate] = useState(
+    initialPayload?.semesterEndDate || ''
+  );
 
   const [confirming, setConfirming] = useState(false);
   const [rejecting, setRejecting] = useState(false);
@@ -163,6 +169,8 @@ export default function IngestEditor({
             timetableSlots: timetableSlots.map(({ _uid, ...rest }) => rest),
           }
         : {
+            semesterStartDate: semesterStartDate || '',
+            semesterEndDate: semesterEndDate || '',
             holidays: holidays.map(({ _uid, ...rest }) => rest),
           };
 
@@ -454,6 +462,31 @@ export default function IngestEditor({
         ) : (
           /* HOLIDAYS EDITOR */
           <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-[#F3E9D2] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B]">
+              <div>
+                <label className="block text-[11px] font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1">
+                  Semester Start Date (optional)
+                </label>
+                <input
+                  type="date"
+                  value={semesterStartDate}
+                  onChange={(e) => setSemesterStartDate(e.target.value)}
+                  className="tabular-nums w-full px-3 py-2 rounded-lg bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] text-xs text-[#132224] dark:text-[#F3E9D2] dark:[color-scheme:dark] focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1">
+                  Semester End Date (optional)
+                </label>
+                <input
+                  type="date"
+                  value={semesterEndDate}
+                  onChange={(e) => setSemesterEndDate(e.target.value)}
+                  className="tabular-nums w-full px-3 py-2 rounded-lg bg-[#FAF4E6] dark:bg-[#152224] border border-[#D8CCB2] dark:border-[#24383B] text-xs text-[#132224] dark:text-[#F3E9D2] dark:[color-scheme:dark] focus:outline-none focus:border-[#132224] dark:focus:border-[#FF6542]"
+                />
+              </div>
+            </div>
+
             <div className="flex items-center justify-between">
               <h3 className="font-display text-sm font-bold text-[#132224] dark:text-[#F3E9D2] flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[#D9822B] dark:text-[#EAB308]" />

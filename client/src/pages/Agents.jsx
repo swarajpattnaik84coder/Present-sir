@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import api from '../api/axios.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const riskBadgeStyle = {
   SAFE: 'bg-[#4A827D]/15 dark:bg-[#5FA8A1]/15 text-[#4A827D] dark:text-[#5FA8A1] border-[#4A827D]/30 dark:border-[#5FA8A1]/30',
@@ -21,13 +22,24 @@ const riskBadgeStyle = {
 };
 
 export default function Agents() {
+  const { updateProfile } = useAuth();
   // --- State & API Logic ---
   const [activeTab, setActiveTab] = useState('shield');
 
   // 1. Detention Shield
-  const [shieldData, setShieldData] = useState({ targetPercent: 75, semesterEndDate: null, subjects: [] });
+  const [shieldData, setShieldData] = useState({
+    targetPercent: 75,
+    semesterStartDate: null,
+    semesterEndDate: null,
+    subjects: [],
+  });
   const [shieldLoading, setShieldLoading] = useState(true);
   const [shieldError, setShieldError] = useState('');
+  const [quickSemDates, setQuickSemDates] = useState({
+    semesterStartDate: '',
+    semesterEndDate: '',
+  });
+  const [savingSemDates, setSavingSemDates] = useState(false);
 
   // 2. Trip Strategist
   const [tripForm, setTripForm] = useState({ startDate: '', endDate: '', note: '' });
@@ -74,7 +86,38 @@ export default function Agents() {
 
   useEffect(() => {
     fetchDetentionShield();
+    const handleSemesterUpdated = () => fetchDetentionShield();
+    window.addEventListener('semester:updated', handleSemesterUpdated);
+    return () => window.removeEventListener('semester:updated', handleSemesterUpdated);
   }, [fetchDetentionShield]);
+
+  const handleQuickSaveSemesterDates = async (e) => {
+    e.preventDefault();
+    if (!quickSemDates.semesterEndDate) {
+      setShieldError('Please select a semester end date.');
+      return;
+    }
+    if (
+      quickSemDates.semesterStartDate &&
+      quickSemDates.semesterStartDate > quickSemDates.semesterEndDate
+    ) {
+      setShieldError('Semester start date must be on or before semester end date.');
+      return;
+    }
+    setSavingSemDates(true);
+    setShieldError('');
+    try {
+      await updateProfile({
+        semesterStartDate: quickSemDates.semesterStartDate || null,
+        semesterEndDate: quickSemDates.semesterEndDate,
+      });
+      await fetchDetentionShield();
+    } catch (err) {
+      setShieldError(err.response?.data?.error || 'Failed to save semester dates.');
+    } finally {
+      setSavingSemDates(false);
+    }
+  };
 
   const handleTripSubmit = async (e) => {
     e.preventDefault();
@@ -205,6 +248,58 @@ export default function Agents() {
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{shieldError}</span>
             </div>
+          )}
+
+          {!shieldLoading && !shieldData.semesterEndDate && (
+            <form
+              onSubmit={handleQuickSaveSemesterDates}
+              className="p-4 rounded-xl bg-[#D9822B]/10 dark:bg-[#EAB308]/10 border border-[#D9822B]/35 dark:border-[#EAB308]/30 space-y-3"
+            >
+              <div className="flex items-start gap-2.5 text-xs text-[#D9822B] dark:text-[#EAB308] font-medium">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Set your semester end date to calculate remaining scheduled classes and accurate
+                  max achievable attendance.
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1">
+                    Semester Start (optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={quickSemDates.semesterStartDate}
+                    onChange={(e) =>
+                      setQuickSemDates((prev) => ({ ...prev, semesterStartDate: e.target.value }))
+                    }
+                    className="tabular-nums w-full px-3 py-2 rounded-lg bg-[#FAF4E6] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-xs text-[#132224] dark:text-[#F3E9D2] dark:[color-scheme:dark]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#4E6264] dark:text-[#94ABA8] mb-1">
+                    Semester End *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={quickSemDates.semesterEndDate}
+                    onChange={(e) =>
+                      setQuickSemDates((prev) => ({ ...prev, semesterEndDate: e.target.value }))
+                    }
+                    className="tabular-nums w-full px-3 py-2 rounded-lg bg-[#FAF4E6] dark:bg-[#0E1718] border border-[#D8CCB2] dark:border-[#24383B] text-xs text-[#132224] dark:text-[#F3E9D2] dark:[color-scheme:dark]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingSemDates}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#FF5733] hover:bg-[#E04524] dark:bg-[#FF6542] dark:hover:bg-[#FF5029] text-white text-xs font-semibold disabled:opacity-60"
+                >
+                  {savingSemDates && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  Save &amp; Recalculate
+                </button>
+              </div>
+            </form>
           )}
 
           {shieldLoading ? (

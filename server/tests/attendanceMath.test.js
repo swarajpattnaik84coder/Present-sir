@@ -4,6 +4,8 @@ import {
   classesRequiredToReachTarget,
   getSubjectStats,
   simulateAbsenceRange,
+  countScheduledClassesInRange,
+  clampDateRangeToSemester,
   projectMaxPossibleAttendance,
 } from '../services/attendanceMath.js';
 
@@ -271,6 +273,61 @@ describe('Deterministic Math Engine (attendanceMath.js)', () => {
 
     test('returns 0 when conducted and remaining classes are both 0', () => {
       expect(projectMaxPossibleAttendance(0, 0, 0)).toBe(0);
+    });
+  });
+
+  describe('countScheduledClassesInRange & clampDateRangeToSemester', () => {
+    const timetable = {
+      monday: [{ subjectId: 'MATH101', weight: 1 }, { subjectId: 'CS102_LAB', weight: 2 }],
+      wednesday: [{ subjectId: 'MATH101', weight: 1 }],
+    };
+
+    test('counts weighted classes across range excluding holidays', () => {
+      const result = countScheduledClassesInRange({
+        timetable,
+        holidays: ['2026-11-23'],
+        startDate: '2026-11-23',
+        endDate: '2026-11-25',
+      });
+      expect(result.totalClasses).toBe(1);
+      expect(result.bySubject).toEqual({ MATH101: 1 });
+    });
+
+    test('returns 0 when startDate is after endDate', () => {
+      const result = countScheduledClassesInRange({
+        timetable,
+        holidays: [],
+        startDate: '2026-11-25',
+        endDate: '2026-11-23',
+      });
+      expect(result.totalClasses).toBe(0);
+      expect(result.bySubject).toEqual({});
+    });
+
+    test('clamps date range to semester boundaries', () => {
+      const clamped = clampDateRangeToSemester(
+        '2026-07-25',
+        '2026-12-20',
+        '2026-08-01',
+        '2026-12-10'
+      );
+      expect(clamped).toEqual({
+        startDate: '2026-08-01',
+        endDate: '2026-12-10',
+        wasClamped: true,
+        isOutsideSemester: false,
+      });
+    });
+
+    test('flags range completely outside semester', () => {
+      const outside = clampDateRangeToSemester(
+        '2026-12-15',
+        '2026-12-20',
+        '2026-08-01',
+        '2026-12-10'
+      );
+      expect(outside.isOutsideSemester).toBe(true);
+      expect(outside.wasClamped).toBe(true);
     });
   });
 });

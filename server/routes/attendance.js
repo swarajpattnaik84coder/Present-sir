@@ -130,6 +130,15 @@ router.get('/today', async (req, res) => {
       dayOfWeek = now.getDay();
     }
 
+    // Check if the requested date falls outside configured semester boundaries
+    const user = await User.findById(req.userId).select('semesterStartDate semesterEndDate');
+    const formatDateOnly = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const semStartStr = user?.semesterStartDate ? formatDateOnly(new Date(user.semesterStartDate)) : null;
+    const semEndStr = user?.semesterEndDate ? formatDateOnly(new Date(user.semesterEndDate)) : null;
+    const outOfSemester =
+      Boolean((semStartStr && dateStr < semStartStr) || (semEndStr && dateStr > semEndStr));
+
     // Check if the date is an official Holiday
     const holiday = await Holiday.findOne({ userId: req.userId, date: dateStr });
     const isHoliday = !!holiday;
@@ -166,6 +175,9 @@ router.get('/today', async (req, res) => {
       date: dateStr,
       isHoliday,
       holidayName,
+      outOfSemester,
+      semesterStartDate: semStartStr,
+      semesterEndDate: semEndStr,
       classes,
     });
   } catch (error) {

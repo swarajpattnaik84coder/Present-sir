@@ -11,6 +11,8 @@ import {
   getSubjectStats,
   projectMaxPossibleAttendance,
   simulateAbsenceRange,
+  countScheduledClassesInRange,
+  clampDateRangeToSemester,
 } from '../services/attendanceMath.js';
 import {
   generateText,
@@ -75,7 +77,7 @@ router.get('/detention-shield', async (req, res) => {
       Holiday.find({ userId: req.userId }),
     ]);
 
-    const holidaySet = new Set(holidays.map((h) => h.date));
+    const holidayDates = holidays.map((h) => h.date);
     const sessionsBySubject = {};
     for (const s of sessions) {
       const id = s.subjectId.toString();
@@ -83,33 +85,29 @@ router.get('/detention-shield', async (req, res) => {
       sessionsBySubject[id].push(s);
     }
 
-    // Count remaining scheduled classes from tomorrow until semesterEndDate (inclusive)
-    const remainingBySubject = {};
+    const timetable = slots.map((slot) => ({
+      day: slot.dayOfWeek,
+      subjectId: slot.subjectId.toString(),
+      weight: slot.weight || 1,
+    }));
+
+    // Count remaining scheduled classes from max(tomorrow, semesterStartDate) until semesterEndDate (inclusive)
+    let remainingBySubject = {};
     if (user.semesterEndDate) {
       const now = new Date();
       const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const semStart = user.semesterStartDate ? parseLocalDate(user.semesterStartDate) : null;
+      const countStart = semStart && semStart > tomorrow ? semStart : tomorrow;
       const endDate = parseLocalDate(user.semesterEndDate);
 
-      if (tomorrow <= endDate) {
-        const slotsByDay = {};
-        for (const slot of slots) {
-          if (!slotsByDay[slot.dayOfWeek]) slotsByDay[slot.dayOfWeek] = [];
-          slotsByDay[slot.dayOfWeek].push(slot);
-        }
-
-        const cursor = new Date(tomorrow);
-        while (cursor <= endDate) {
-          const dateStr = formatLocalDate(cursor);
-          if (!holidaySet.has(dateStr)) {
-            const daySlots = slotsByDay[cursor.getDay()] || [];
-            for (const slot of daySlots) {
-              const subId = slot.subjectId.toString();
-              const weight = typeof slot.weight === 'number' && slot.weight > 0 ? slot.weight : 1;
-              remainingBySubject[subId] = (remainingBySubject[subId] || 0) + weight;
-            }
-          }
-          cursor.setDate(cursor.getDate() + 1);
-        }
+      if (countStart <= endDate) {
+        const counted = countScheduledClassesInRange({
+          timetable,
+          holidays: holidayDates,
+          startDate: countStart,
+          endDate,
+        });
+        remainingBySubject = counted.bySubject;
       }
     }
 
@@ -153,6 +151,7 @@ router.get('/detention-shield', async (req, res) => {
 
     return res.json({
       targetPercent,
+      semesterStartDate: user.semesterStartDate,
       semesterEndDate: user.semesterEndDate,
       subjects: results,
     });
@@ -211,17 +210,51 @@ router.post('/trip-strategist', async (req, res) => {
       weight: slot.weight || 1,
     }));
 
-    const simulation = simulateAbsenceRange({
-      subjects: mathSubjects,
-      timetable,
-      holidays: holidays.map((h) => h.date),
+    const clampedRange = clampDateRangeToSemester(
       startDate,
       endDate,
-      targetPercent,
-    });
+      user?.semesterStartDate || null,
+      user?.semesterEndDate || null
+    );
+
+    const simulation = clampedRange.isOutsideSemester
+      ? simulateAbsenceRange({
+          subjects: mathSubjects,
+          timetable: {},
+          holidays: [],
+          startDate,
+          endDate,
+          targetPercent,
+        })
+      : simulateAbsenceRange({
+          subjects: mathSubjects,
+          timetable,
+          holidays: holidays.map((h) => h.date),
+          startDate: clampedRange.startDate,
+          endDate: clampedRange.endDate,
+          targetPercent,
+        });
+
+    let remainingAfterTripNote = '';
+    if (user?.semesterEndDate && !clampedRange.isOutsideSemester) {
+      const dayAfterTrip = parseLocalDate(clampedRange.endDate);
+      dayAfterTrip.setDate(dayAfterTrip.getDate() + 1);
+      const semEnd = parseLocalDate(user.semesterEndDate);
+      if (dayAfterTrip <= semEnd) {
+        const postTrip = countScheduledClassesInRange({
+          timetable,
+          holidays: holidays.map((h) => h.date),
+          startDate: dayAfterTrip,
+          endDate: semEnd,
+        });
+        remainingAfterTripNote = `\nRemaining scheduled classes after trip until semester end (${formatLocalDate(semEnd)}): ${postTrip.totalClasses} total across all subjects.`;
+      }
+    }
 
     const atRiskSubjects = simulation.results.filter((r) => !r.safeToSkip);
-    const deterministicSummary = simulation.safeToSkip
+    const deterministicSummary = clampedRange.isOutsideSemester
+      ? `The selected dates (${startDate} to ${endDate}) fall outside your configured semester dates, so 0 classes will be missed.`
+      : simulation.safeToSkip
       ? `Safe to take leave from ${startDate} to ${endDate}. All ${simulation.results.length} subjects remain at or above your ${targetPercent}% target.`
       : `Caution: Taking leave from ${startDate} to ${endDate} will push ${atRiskSubjects
           .map((r) => `${r.name} (${r.after.percentage}%)`)
@@ -231,9 +264,13 @@ router.post('/trip-strategist', async (req, res) => {
     let usedFallback = false;
 
     const prompt = `You are a concise academic attendance advisor for a college student.
-The student wants to miss classes from ${startDate} to ${endDate}${note ? ` (Note: "${note}")` : ''}.
+The student wants to miss classes from ${startDate} to ${endDate}${note ? ` (Note: "${note}")` : ''}.${
+      clampedRange.wasClamped
+        ? ` Note: Only ${clampedRange.isOutsideSemester ? '0 days' : `${clampedRange.startDate} to ${clampedRange.endDate}`} fall within the semester.`
+        : ''
+    }
 Target attendance: ${targetPercent}%.
-Overall safeToSkip: ${simulation.safeToSkip}.
+Overall safeToSkip: ${simulation.safeToSkip}.${remainingAfterTripNote}
 
 Exact simulation per subject:
 ${simulation.results
